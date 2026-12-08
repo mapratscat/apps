@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Àlbum per recordar</title>
+<meta name="claude:search" content="Eina per fer un àlbum de fotos familiar per imprimir, amb una foto per pàgina i el nom i el parentiu de cada persona en lletra grossa. Es pugen les fotos numerades i una plantilla de Word amb l'ordre i els peus, es revisa a doble pàgina i es descarreguen els PDF de l'interior i de la coberta. Pensat per a persones grans o amb problemes de memòria; les fotos no surten de l'ordinador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tendre i clar, com una persona de la família que t'ajuda a fer l'àlbum.
+   IDEA: la taula on es munta un àlbum: passos a dalt, el llibre obert al mig.
+   PICTURE: la doble pàgina de l'àlbum, a la mida real del paper, que es va omplint.
+   COLOUR and TYPE: paper blanc trencat, tinta gairebé negra, blau de tela d'enquadernació; Atkinson Hyperlegible.
+   LAYOUT: títol curt, quatre passos en fila, llibre obert a tota amplada, editor de textos a sota. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f2ee,#14161b);--paper:light-dark(#ffffff,#1d2027);--ink:light-dark(#1d1c1a,#ece9e3);
+  --soft:light-dark(#5d5a55,#a9a59e);--line:light-dark(#dcd8d0,#343842);--blue:light-dark(#284f86,#8db2ea);
+  --blueBg:light-dark(#e6edf7,#22314a);--warn:light-dark(#8a4b00,#f0b56a);--warnBg:light-dark(#fdf1e2,#3a2c1a);--desk:light-dark(#d9d4ca,#0d0f13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px}
+.lead{max-width:62ch;color:var(--soft);margin:0}
+.priv{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding:6px 12px;border-radius:99px;background:var(--blueBg);color:var(--blue);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.step h3{margin:0;font-size:18px;display:flex;gap:10px;align-items:center}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);color:var(--paper);display:grid;place-items:center;font-size:16px}
+.step p{margin:0;font-size:15px;color:var(--soft)}
+.st{font-size:15px;color:var(--ink);font-weight:700}
+.st.ok::before{content:"✓ ";color:var(--blue)}
+button,.btn,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.pri,.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--paper);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.desk{background:var(--desk);padding:clamp(18px,3vw,40px) max(3vw,12px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto 14px}
+.bar .info{font-size:15px;color:var(--soft)}
+.nav{display:flex;gap:8px;align-items:center}
+.spread{display:flex;justify-content:center;max-width:1240px;margin:0 auto}
+.pg{position:relative;background:#fff;color:#1a1a1a;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.pg.buit{background:transparent;box-shadow:none}
+.pg .el{position:absolute}
+.pg .tx{white-space:pre;text-align:center;font-family:Helvetica,Arial,sans-serif;transform:translateX(-50%)}
+.pg .ph{object-fit:cover;display:block}
+.pg .cropbox{overflow:hidden}
+.pg .cropbox img{position:absolute;max-width:none}
+.empty{max-width:640px;margin:0 auto;text-align:center;color:var(--soft);padding:60px 10px}
+.warns{max-width:1240px;margin:14px auto 0;display:grid;gap:6px}
+.warn{background:var(--warnBg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:15px}
+.ed{display:grid;gap:22px}
+.grp{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grp>.gh{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+input[type=text],textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.gh input{font-weight:700;font-size:18px}
+.row{display:grid;grid-template-columns:64px 52px minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.row img{width:64px;height:48px;object-fit:cover;border-radius:6px;background:var(--line)}
+.row .ref{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.row .miss{width:64px;height:48px;border-radius:6px;border:2px dashed var(--warn);display:grid;place-items:center;font-size:12px;color:var(--warn)}
+.acts{display:flex;gap:4px}
+.acts button{min-width:44px;padding:4px}
+.conf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.conf label{display:grid;gap:4px;font-size:15px;color:var(--soft)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{display:flex;gap:8px;align-items:center;font-size:14px}
+.pool img{width:40px;height:30px;object-fit:cover;border-radius:4px}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.note{font-size:14px;color:var(--soft)}
+.msg{font-size:15px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.conf{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:64px minmax(0,1fr) auto}.row .ref{display:none}.row .tsub{grid-column:2/3}.row .acts{grid-row:1/3;grid-column:3}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Àlbum per recordar</h1>
+  <p class="lead">Fes un àlbum de fotos per imprimir amb una foto per pàgina i, a sota, qui hi surt i quin parentiu té, en lletra ben grossa. Va bé per a persones grans o amb problemes de memòria, com l'Alzheimer.</p>
+  <div class="priv">Les fotos no surten del teu ordinador: tot es fa dins del navegador.</div>
+
+  <div class="steps">
+    <div class="step"><h3><span class="n">1</span>Plantilla</h3>
+      <p>Un Word amb l'ordre de les fotos, els apartats i els peus. Descarrega l'exemple, omple'l i puja'l.</p>
+      <button id="bModel" type="button">Descarrega la plantilla</button>
+      <label class="btn">Puja la plantilla (.docx)<input id="iDocx" type="file" accept=".docx"></label>
+      <div class="st" id="sDocx">Encara no hi ha plantilla</div>
+    </div>
+    <div class="step"><h3><span class="n">2</span>Fotos</h3>
+      <p>Que el nom de cada fitxer comenci pel número de la plantilla: «1.- Avi.jpg», «12 Laia.jpg»…</p>
+      <label class="btn pri">Puja les fotos<input id="iFotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <div class="st" id="sFotos">Encara no hi ha fotos</div>
+    </div>
+    <div class="step"><h3><span class="n">3</span>Format</h3>
+      <select id="selFmt" aria-label="Format del llibre">
+        <option value="apaisat">Apaïsat 24 × 21 cm</option>
+        <option value="quadrat">Quadrat 21 × 21 cm</option>
+        <option value="a4">A4 apaïsat 29,7 × 21 cm</option>
+      </select>
+      <label class="chk"><input id="cMult" type="checkbox" checked> Completar amb pàgines blanques fins a un múltiple de 4</label>
+      <p class="note">Marge de 22 mm al costat del llom, perquè res no quedi amagat en enquadernar.</p>
+    </div>
+    <div class="step"><h3><span class="n">4</span>PDF</h3>
+      <p>Per enviar a la impremta: l'interior i la coberta, separats.</p>
+      <button class="pri" id="bPdf" type="button" disabled>PDF de l'interior</button>
+      <button id="bCob" type="button" disabled>PDF de la coberta</button>
+      <button id="bDesa" type="button" disabled>Desa la plantilla amb els canvis</button>
+      <div class="prog" hidden id="prog"><i></i></div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="desk" aria-label="Previsualització">
+  <div class="bar"><div class="info" id="pInfo">Previsualització</div>
+    <div class="nav"><button id="bAnt" type="button" aria-label="Doble pàgina anterior">←</button><span id="pNum" class="info"></span><button id="bSeg" type="button" aria-label="Doble pàgina següent">→</button></div></div>
+  <div id="view"><div class="empty">Puja la plantilla i les fotos i aquí veuràs l'àlbum obert, doble pàgina a doble pàgina. Sense plantilla també funciona: posarà totes les fotos per ordre de número.</div></div>
+  <div class="warns" id="warns"></div>
+</section>
+
+<section class="band"><div class="wrap ed">
+  <div><h2>Portada i textos</h2>
+    <div class="conf">
+      <label>Títol de la primera pàgina i de la coberta<input type="text" id="cTitol"></label>
+      <label>Subtítol<input type="text" id="cSubtitol"></label>
+      <label>Dedicatòria<textarea id="cDedicatoria"></textarea></label>
+      <label>Text de la contracoberta<textarea id="cTextContra"></textarea></label>
+      <label>Foto de la coberta (número o nom del fitxer)<input type="text" id="cPortada"></label>
+      <label>Foto de la contracoberta<input type="text" id="cContraportada"></label>
+    </div>
+  </div>
+  <div><h2>Ordre i peus de foto</h2>
+    <p class="note">Escriu qui hi surt d'esquerra a dreta. Al parentiu, parla-li directament: «la teva filla», «el teu nét, fill de la Laia i el Jordi».</p>
+    <div id="ed" class="ed"></div>
+    <p><button id="bGrup" type="button">Afegeix un apartat</button></p>
+    <h3>Fotos que no surten a l'àlbum</h3>
+    <div class="pool" id="pool"><span class="note">Cap.</span></div>
+  </div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const FMT={apaisat:{W:240,H:210},quadrat:{W:210,H:210},a4:{W:297,H:210}};
+const M={llom:22,ext:14,dalt:13,baix:12}, SANG=3, PPP_MIN=150, PPP_PDF=220;
+const S={fotos:new Map(),grups:[],conf:{titol:'',subtitol:'',dedicatoria:'',textContra:'',portada:'',contraportada:''},teDocx:false,vista:0};
+const W_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+let meter=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- fotos ---------- */
+const clau=nom=>{const m=nom.match(/^\s*(\d+)/);return m?String(+m[1]):nom.toLowerCase().trim()};
+function foto(ref){if(!ref)return null;ref=String(ref).trim();if(/^\d+$/.test(ref))return S.fotos.get(String(+ref))||null;
+  const r=ref.toLowerCase();if(S.fotos.has(r))return S.fotos.get(r);for(const f of S.fotos.values()){if(f.name.toLowerCase().replace(/\.[^.]+$/,'')===r.replace(/\.[^.]+$/,''))return f}return null}
+async function afegeixFotos(files){
+  for(const file of files){if(!/^image\/(jpeg|png|webp)$/.test(file.type))continue;
+    try{const bm=await createImageBitmap(file);const f={name:file.name,file,url:URL.createObjectURL(file),w:bm.width,h:bm.height,key:clau(file.name)};bm.close();
+      const old=S.fotos.get(f.key);if(old)URL.revokeObjectURL(old.url);S.fotos.set(f.key,f)}catch(e){avis('No s\'ha pogut llegir «'+file.name+'».')}}
+  if(!S.grups.length&&!S.teDocx){S.grups=[{titol:'',fotos:[...S.fotos.values()].sort(ordre).map(f=>({ref:f.key,peu:'',sub:''}))}]}
+  $('sFotos').textContent=S.fotos.size+' fotos carregades';$('sFotos').classList.add('ok');tot()}
+const ordre=(a,b)=>{const na=+a.key,nb=+b.key;if(!isNaN(na)&&!isNaN(nb))return na-nb;return a.name.localeCompare(b.name)};
+
+/* ---------- plantilla Word ---------- */
+const CLAUS={'títol':'titol','titol':'titol','subtítol':'subtitol','subtitol':'subtitol','dedicatòria':'dedicatoria','dedicatoria':'dedicatoria',
+  'portada':'portada','coberta':'portada','contraportada':'contraportada','contracoberta':'contraportada','text contraportada':'textContra','text contracoberta':'textContra','nota':'_','instruccions':'_'};
+const esRef=t=>/^\d+$/.test(t)||/\.(jpe?g|png|webp)$/i.test(t);
+const majuscules=t=>t===t.toUpperCase()&&/[A-ZÀ-Ý]/.test(t)?t.toLowerCase().replace(/(^|[\s\-–(])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ I /g,' i '):t;
+function textDe(n){let s='';for(const e of n.getElementsByTagNameNS(W_NS,'*')){if(e.localName==='t')s+=e.textContent;else if(e.localName==='tab')s+=' ';else if(e.localName==='br'||e.localName==='cr')s+='\n'}return s}
+async function llegeixDocx(file){
+  const zip=await JSZip.loadAsync(file);const part=zip.file('word/document.xml');if(!part)throw new Error('no és un .docx');
+  const xml=new DOMParser().parseFromString(await part.async('string'),'application/xml');const body=xml.getElementsByTagNameNS(W_NS,'body')[0];
+  const conf={},grups=[];let g=null;
+  const nouGrup=t=>{g={titol:t,fotos:[]};grups.push(g)};
+  const posa=(ref,peu,sub)=>{if(!g)nouGrup('');g.fotos.push({ref:String(ref).trim(),peu:majuscules((peu||'').trim()),sub:(sub||'').trim()})};
+  for(const ch of body.children){
+    if(ch.localName==='p'){const t=textDe(ch).trim();if(!t)continue;
+      const m=t.match(/^([^:\n]{2,24}):\s*([\s\S]*)$/);const k=m&&CLAUS[m[1].toLowerCase().trim()];
+      if(k){if(k!=='_')conf[k]=m[2].trim();continue}
+      const f=t.match(/^(\d+)\s*[.\-–)]+\s*([\s\S]+)$/);if(f){posa(f[1],f[2],'');continue}
+      nouGrup(majuscules(t))}
+    else if(ch.localName==='tbl'){for(const tr of ch.getElementsByTagNameNS(W_NS,'tr')){
+      const c=[...tr.getElementsByTagNameNS(W_NS,'tc')].map(tc=>[...tc.getElementsByTagNameNS(W_NS,'p')].map(textDe).join('\n').trim());
+      if(c[0]&&esRef(c[0]))posa(c[0],c[1],c[2])}}}
+  return {conf,grups:grups.filter(x=>x.fotos.length)}}
+
+/* plantilla .docx mínima */
+const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const wp=(t,o={})=>`<w:p><w:pPr><w:spacing w:after="${o.after??80}"/></w:pPr><w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}<w:sz w:val="${(o.sz||12)*2}"/></w:rPr><w:t xml:space="preserve">${String(t).split('\n').map(xe).join('</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r></w:p>`;
+const COLS=[1300,4300,3700];
+const wc=(t,i,b)=>`<w:tc><w:tcPr><w:tcW w:w="${COLS[i]}" w:type="dxa"/></w:tcPr>${wp(t,{b,after:0,sz:12})}</w:tc>`;
+const wt=rows=>`<w:tbl><w:tblPr><w:tblW w:w="${COLS.reduce((a,b)=>a+b)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${COLS.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid><w:tr>${wc('Foto',0,1)}${wc('Qui hi surt (d’esquerra a dreta)',1,1)}${wc('Parentiu',2,1)}</w:tr>${rows.map(r=>`<w:tr>${wc(r.ref,0)}${wc(r.peu,1)}${wc(r.sub,2)}</w:tr>`).join('')}</w:tbl>`;
+async function fesDocx(conf,grups){
+  const nota='Nota: Ompliu aquesta plantilla i deseu-la com a document de Word (.docx). Les línies que comencen amb «Títol:», «Subtítol:», «Dedicatòria:», «Portada:», «Contraportada:» i «Text contraportada:» fan la primera pàgina i la coberta (a «Portada» i «Contraportada» hi va el número d’una foto). Cada línia sola, fora de les taules, és el títol d’un apartat. A cada taula, una fila per foto: el número amb què comença el nom del fitxer, qui hi surt d’esquerra a dreta i el parentiu. Les línies que comencen amb «Nota:» no surten a l’àlbum.';
+  let b=wp(nota,{i:1,sz:10,after:200});
+  b+=[['Títol',conf.titol],['Subtítol',conf.subtitol],['Dedicatòria',conf.dedicatoria],['Portada',conf.portada],['Contraportada',conf.contraportada],['Text contraportada',conf.textContra]].map(([k,v])=>wp(k+': '+(v||''))).join('');
+  for(const g of grups){b+=wp(g.titol||'Fotos',{b:1,sz:16,after:120})+wt(g.fotos)+wp('',{after:120})}
+  b+='<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>';
+  const z=new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W_NS}"><w:body>${b}</w:body></w:document>`);
+  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const MODEL={conf:{titol:'Maria,',subtitol:'aquesta és la teva família',dedicatoria:'Amb tot l’amor dels teus fills, néts i besnéts.\nNadal',portada:'2',contraportada:'5',textContra:'Tota la família, junta'},
+  grups:[{titol:'La teva família',fotos:[{ref:'1',peu:'El Pere',sub:'el teu marit'},{ref:'2',peu:'Ets tu, la Maria',sub:''},{ref:'3',peu:'La Laia',sub:'la teva filla'},{ref:'4',peu:'L’Arnau',sub:'el teu nét, fill de la Laia i el Jordi'}]},
+         {titol:'Tots junts',fotos:[{ref:'5',peu:'La Laia, tu, el Pere i l’Arnau',sub:'amb la teva filla i el teu nét'}]}]};
+
+/* ---------- maquetació (en mm; la fan servir la previsualització i el PDF) ---------- */
+const F=()=>FMT[$('selFmt').value];
+const LH=pt=>pt*0.3528*1.18;
+function talla(text,pt,bold,amp){if(!meter)meter=new window.jspdf.jsPDF({unit:'mm'});meter.setFont('helvetica',bold?'bold':'normal');meter.setFontSize(pt);return meter.splitTextToSize(text||'',amp)}
+function pagines(){const P=[{t:'titol'},{t:'blanca'}];
+  for(const g of S.grups){const fs=g.fotos.filter(f=>foto(f.ref));if(!fs.length)continue;if(g.titol)P.push({t:'div',titol:g.titol});for(const f of fs)P.push({t:'foto',f})}
+  if($('cMult').checked)while(P.length%4)P.push({t:'blanca'});return P}
+function dissenya(pg,i){const{W,H}=F(),recto=i%2===0,L=recto?M.llom:M.ext,R=recto?M.ext:M.llom,cw=W-L-R,E=[];
+  const text=(lines,y,pt,bold,color)=>{E.push({k:'txt',lines,x:L+cw/2,y,pt,bold,color});return y+lines.length*LH(pt)};
+  if(pg.t==='foto'){const f=pg.f,ph=foto(f.ref),p1=f.peu.length>42?25:30;
+    const l1=talla(f.peu,p1,1,cw),l2=f.sub?talla(f.sub,22,0,cw):[];
+    const capH=Math.max(32,6+l1.length*LH(p1)+(l2.length?1.5+l2.length*LH(22):0)),boxH=H-M.dalt-M.baix-capH;
+    const max=ph.w/PPP_MIN*25.4,s=Math.min(cw/ph.w,boxH/ph.h,max/ph.w),w=ph.w*s,h=ph.h*s;
+    E.push({k:'img',ph,x:L+(cw-w)/2,y:M.dalt+boxH-h,w,h,petita:s===max/ph.w&&s<Math.min(cw/ph.w,boxH/ph.h)*.9});
+    let y=text(l1,M.dalt+boxH+6,p1,1,'#1a1a1a');if(l2.length)text(l2,y+1.5,22,0,'#3d3d3d')}
+  else if(pg.t==='titol'){const c=S.conf,a=talla(c.titol,52,1,cw),b=talla(c.subtitol,34,0,cw),d=talla(c.dedicatoria,20,0,cw);
+    const hh=a.length*LH(52)+(b.length?4+b.length*LH(34):0)+(a.length||b.length?18:0)+d.length*LH(20);let y=(H-hh)/2;
+    y=text(a,y,52,1,'#1a1a1a');if(b.length)y=text(b,y+4,34,0,'#1a1a1a');
+    if(a.length||b.length){E.push({k:'rect',x:L+cw/2-20,y:y+7,w:40,h:1.2,color:'#284f86'});y+=18}text(d,y,20,0,'#3d3d3d')}
+  else if(pg.t==='div'){const a=talla(pg.titol,48,1,cw);let y=(H-a.length*LH(48)-10)/2;y=text(a,y,48,1,'#1a1a1a');E.push({k:'rect',x:L+cw/2-20,y:y+8,w:40,h:1.2,color:'#284f86'})}
+  return E}
+function dissenyaCoberta(){const{W,H}=F(),CW=W+2*SANG,CH=H+2*SANG,c=S.conf,crema='#f5efe4',marro='#4a3423';
+  const front=[{k:'rect',x:0,y:0,w:CW,h:CH,color:crema}],back=[{k:'rect',x:0,y:0,w:CW,h:CH,color:crema}];
+  const pf=foto(c.portada);const fh=pf?CH*.655:0;
+  if(pf){const ar=CW/fh,iar=pf.w/pf.h;let fw=1,fhh=1,fx=0;if(iar>ar){fw=ar/iar;fx=(1-fw)/2}else fhh=iar/ar;front.push({k:'img',ph:pf,x:0,y:0,w:CW,h:fh,crop:{fx,fy:0,fw,fh:fhh}})}
+  const a=talla(c.titol.replace(/,\s*$/,''),60,1,CW-40),b=talla(c.subtitol,32,0,CW-40);
+  const th=a.length*LH(60)+(b.length?3+b.length*LH(32):0);let y=fh+(CH-SANG-fh-th)/2;
+  front.push({k:'txt',lines:a,x:CW/2,y,pt:60,bold:1,color:marro});y+=a.length*LH(60)+3;if(b.length)front.push({k:'txt',lines:b,x:CW/2,y,pt:32,color:marro});
+  const pc=foto(c.contraportada);let yb=CH*.12;
+  if(pc){const mw=CW*.62,mh=CH*.52,s=Math.min(mw/pc.w,mh/pc.h),w=pc.w*s,h=pc.h*s;back.push({k:'rect',x:(CW-w)/2-3,y:yb-3,w:w+6,h:h+6,color:'#ffffff'});back.push({k:'img',ph:pc,x:(CW-w)/2,y:yb,w,h});yb+=h+14}
+  else yb=CH*.4;
+  const t=talla(c.textContra,24,1,CW-60);back.push({k:'txt',lines:t,x:CW/2,y:yb,pt:24,bold:1,color:marro});
+  return{CW,CH,pages:[back,front]}}
+
+/* ---------- previsualització ---------- */
+function pinta(E,wmm,hmm,k,cls){const d=document.createElement('div');d.className='pg '+(cls||'');d.style.width=wmm*k+'px';d.style.height=hmm*k+'px';
+  for(const e of E){let n;
+    if(e.k==='img'){if(e.crop){n=document.createElement('div');n.className='el cropbox';const im=new Image();im.src=e.ph.url;im.alt='';
+        im.style.width=e.w*k/e.crop.fw+'px';im.style.height=e.h*k/e.crop.fh+'px';im.style.left=-e.crop.fx*e.w*k/e.crop.fw+'px';im.style.top=-e.crop.fy*e.h*k/e.crop.fh+'px';n.appendChild(im)}
+      else{n=new Image();n.src=e.ph.url;n.alt='';n.className='el ph'}}
+    else if(e.k==='rect'){n=document.createElement('div');n.className='el';n.style.background=e.color}
+    else{n=document.createElement('div');n.className='el tx';n.textContent=e.lines.join('\n');n.style.font=`${e.bold?700:400} ${e.pt*0.3528*k}px/${LH(e.pt)*k}px Helvetica,Arial,sans-serif`;n.style.color=e.color;n.style.left=e.x*k+'px';n.style.top=e.y*k+'px';d.appendChild(n);continue}
+    n.style.left=e.x*k+'px';n.style.top=e.y*k+'px';n.style.width=e.w*k+'px';n.style.height=e.h*k+'px';d.appendChild(n)}
+  return d}
+let P=[];
+function vista(){const v=$('view');if(!S.fotos.size){return}
+  const{W,H}=F(),nV=Math.ceil((P.length+1)/2)+1;S.vista=Math.max(0,Math.min(S.vista,nV-1));
+  const k=Math.min((Math.min(v.clientWidth,1240))/(2*W),3.2);v.innerHTML='';const sp=document.createElement('div');sp.className='spread';
+  if(S.vista===nV-1){const C=dissenyaCoberta();C.pages.forEach((E,j)=>sp.appendChild(pinta(E,C.CW,C.CH,Math.min(v.clientWidth,1240)/(2*C.CW))));$('pNum').textContent='Coberta';$('pInfo').textContent='Contracoberta (esquerra) i coberta (dreta), amb 3 mm de marge de tall'}
+  else{const a=S.vista*2-1,b=a+1;sp.appendChild(a>=0?pinta(dissenya(P[a],a),W,H,k):pinta([],W,H,k,'buit'));if(b<P.length)sp.appendChild(pinta(dissenya(P[b],b),W,H,k));
+    $('pNum').textContent=(a>=0?'Pàg. '+(a+1)+'–'+(b+1):'Pàg. 1')+' de '+P.length;$('pInfo').textContent=P.length+' pàgines · fletxes del teclat per passar pàgina'}
+  v.appendChild(sp)}
+
+/* ---------- avisos, editor ---------- */
+function avisos(){const w=[],usats=new Set();
+  S.grups.forEach(g=>g.fotos.forEach(f=>{const ph=foto(f.ref);if(ph)usats.add(ph.key);else if(S.fotos.size)w.push('Falta la foto «'+f.ref+'» («'+(f.peu||'sense peu')+'»): no surt a l\'àlbum.')}));
+  P.forEach((pg,i)=>{if(pg.t==='foto'){const im=dissenya(pg,i).find(e=>e.k==='img');if(im&&im.petita)w.push('La foto «'+pg.f.ref+'» té poca resolució ('+im.ph.w+'×'+im.ph.h+' px): sortirà més petita, a '+Math.round(im.w/10)+'×'+Math.round(im.h/10)+' cm.')}});
+  if(S.fotos.size&&!S.conf.titol)w.push('Falta el títol de la primera pàgina (a «Portada i textos»).');
+  $('warns').innerHTML=w.map(x=>'<div class="warn">'+esc(x)+'</div>').join('');
+  const lliures=[...S.fotos.values()].filter(f=>!usats.has(f.key)).sort(ordre);
+  $('pool').innerHTML=lliures.length?lliures.map(f=>`<button type="button" data-add="${esc(f.key)}"><img src="${f.url}" alt="">${esc(f.name)}</button>`).join(''):'<span class="note">Cap.</span>'}
+function editor(){$('ed').innerHTML=S.grups.map((g,gi)=>`<div class="grp"><div class="gh"><input type="text" data-g="${gi}" value="${esc(g.titol)}" placeholder="Títol de l'apartat (opcional)" aria-label="Títol de l'apartat"><button type="button" data-delg="${gi}" aria-label="Esborra l'apartat">✕</button></div>${
+  g.fotos.map((f,fi)=>{const ph=foto(f.ref);return `<div class="row">${ph?`<img src="${ph.url}" alt="">`:'<div class="miss">falta</div>'}<div class="ref">${esc(f.ref)}</div><input type="text" data-p="${gi}.${fi}" value="${esc(f.peu)}" placeholder="Qui hi surt" aria-label="Qui hi surt"><input class="tsub" type="text" data-s="${gi}.${fi}" value="${esc(f.sub)}" placeholder="Parentiu" aria-label="Parentiu"><div class="acts"><button type="button" data-mv="${gi}.${fi}.-1" aria-label="Puja">↑</button><button type="button" data-mv="${gi}.${fi}.1" aria-label="Baixa">↓</button><button type="button" data-del="${gi}.${fi}" aria-label="Treu de l'àlbum">✕</button></div></div>`}).join('')}</div>`).join('')}
+function confUI(){for(const k in S.conf){const n=$('c'+k[0].toUpperCase()+k.slice(1));if(n)n.value=S.conf[k]||''}}
+let tmr=0;
+function tot(rebuild=true){if(rebuild)editor();P=pagines();vista();avisos();const ok=S.fotos.size>0;['bPdf','bCob','bDesa'].forEach(b=>$(b).disabled=!ok)}
+const tard=()=>{clearTimeout(tmr);tmr=setTimeout(()=>tot(false),350)};
+function mou(gi,fi,d){const g=S.grups[gi],x=g.fotos[fi];let ng=gi,nf=fi+d;
+  if(nf<0){if(gi===0)return;ng=gi-1;nf=S.grups[ng].fotos.length}else if(nf>=g.fotos.length){if(gi===S.grups.length-1)return;ng=gi+1;nf=0}
+  g.fotos.splice(fi,1);S.grups[ng].fotos.splice(nf,0,x);tot()}
+
+/* ---------- PDF ---------- */
+async function jpeg(ph,wmm,hmm,crop){const bm=await createImageBitmap(ph.file);crop=crop||{fx:0,fy:0,fw:1,fh:1};
+  const sw=bm.width*crop.fw,sh=bm.height*crop.fh,tw=Math.round(Math.min(sw,wmm/25.4*PPP_PDF)),th=Math.round(tw*sh/sw);
+  const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,tw,th);
+  x.drawImage(bm,bm.width*crop.fx,bm.height*crop.fy,sw,sh,0,0,tw,th);bm.close();return c.toDataURL('image/jpeg',.9)}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+async function posa(doc,E){for(const e of E){
+  if(e.k==='rect'){doc.setFillColor(...rgb(e.color));doc.rect(e.x,e.y,e.w,e.h,'F')}
+  else if(e.k==='img'){doc.addImage(await jpeg(e.ph,e.w,e.h,e.crop),'JPEG',e.x,e.y,e.w,e.h,undefined,'FAST')}
+  else if(e.lines.length){doc.setFont('helvetica',e.bold?'bold':'normal');doc.setFontSize(e.pt);doc.setTextColor(...rgb(e.color));doc.text(e.lines,e.x,e.y,{align:'center',baseline:'top',lineHeightFactor:1.18})}}}
+const prog=(v)=>{$('prog').hidden=v==null;if(v!=null)$('prog').firstElementChild.style.width=Math.round(v*100)+'%'};
+async function desa(nom,blob){
+  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:nom,data:blob});return 'Desat: '+nom}}}
+  catch(e){if(e&&e.code==='declined')return 'No s\'ha desat.';if(e&&e.code&&e.code!=='unavailable')return 'No s\'ha pogut desar ('+e.code+').'}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove();return 'Desat: '+nom}catch(e){return 'Aquest visor no deixa desar fitxers: obre la pàgina directament a claude.ai.'}}
+let ocupat=false;
+async function pdfInterior(){if(ocupat)return;ocupat=true;$('msg').textContent='Fent el PDF…';
+  try{const{W,H}=F(),o=W>H?'landscape':'portrait',doc=new window.jspdf.jsPDF({unit:'mm',format:[W,H],orientation:o});
+    for(let i=0;i<P.length;i++){if(i)doc.addPage([W,H],o);await posa(doc,dissenya(P[i],i));prog((i+1)/P.length)}
+    $('msg').textContent=await desa('Àlbum - interior ('+W+'x'+H+' mm, '+P.length+' pàgines).pdf',doc.output('blob'))}
+  catch(e){$('msg').textContent='Error en fer el PDF: '+e.message}finally{ocupat=false;prog(null)}}
+async function pdfCoberta(){if(ocupat)return;ocupat=true;$('msg').textContent='Fent la coberta…';
+  try{const C=dissenyaCoberta(),o=C.CW>C.CH?'landscape':'portrait',doc=new window.jspdf.jsPDF({unit:'mm',format:[C.CW,C.CH],orientation:o});
+    await posa(doc,C.pages[1]);doc.addPage([C.CW,C.CH],o);await posa(doc,C.pages[0]);
+    $('msg').textContent=await desa('Àlbum - coberta i contracoberta (amb 3 mm de sang).pdf',doc.output('blob'))}
+  catch(e){$('msg').textContent='Error en fer la coberta: '+e.message}finally{ocupat=false}}
+function avis(t){$('msg').textContent=t}
+
+/* ---------- esdeveniments ---------- */
+$('iFotos').addEventListener('change',e=>{afegeixFotos([...e.target.files]);e.target.value=''});
+$('iDocx').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const r=await llegeixDocx(f);S.teDocx=true;S.grups=r.grups;Object.assign(S.conf,r.conf);confUI();
+    $('sDocx').textContent=f.name+': '+r.grups.reduce((a,g)=>a+g.fotos.length,0)+' fotos en '+r.grups.length+' apartats';$('sDocx').classList.add('ok');tot()}
+  catch(err){$('sDocx').textContent='No s\'ha pogut llegir: ha de ser un Word .docx (no .doc).';$('sDocx').classList.remove('ok')}});
+$('bModel').addEventListener('click',async()=>{const ja=S.grups.length&&S.fotos.size;$('msg').textContent=await desa('Plantilla àlbum.docx',await fesDocx(ja?S.conf:MODEL.conf,ja?S.grups:MODEL.grups))});
+$('bDesa').addEventListener('click',async()=>{$('msg').textContent=await desa('Plantilla àlbum (revisada).docx',await fesDocx(S.conf,S.grups))});
+$('bPdf').addEventListener('click',pdfInterior);$('bCob').addEventListener('click',pdfCoberta);
+$('selFmt').addEventListener('change',()=>tot(false));$('cMult').addEventListener('change',()=>tot(false));
+['titol','subtitol','dedicatoria','textContra','portada','contraportada'].forEach(k=>$('c'+k[0].toUpperCase()+k.slice(1)).addEventListener('input',e=>{S.conf[k]=e.target.value;tard()}));
+$('ed').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.g!=null)S.grups[+d.g].titol=t.value;else if(d.p){const[g,f]=d.p.split('.');S.grups[g].fotos[f].peu=t.value}else if(d.s){const[g,f]=d.s.split('.');S.grups[g].fotos[f].sub=t.value}tard()});
+$('ed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.mv){const[g,f,s]=d.mv.split('.').map(Number);mou(g,f,s)}else if(d.del){const[g,f]=d.del.split('.').map(Number);S.grups[g].fotos.splice(f,1);tot()}
+  else if(d.delg!=null){const g=S.grups[+d.delg];if(g.fotos.length&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Segur?';return}S.grups.splice(+d.delg,1);tot()}});
+$('bGrup').addEventListener('click',()=>{S.grups.push({titol:'Apartat nou',fotos:[]});tot()});
+$('pool').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;if(!S.grups.length)S.grups.push({titol:'',fotos:[]});S.grups[S.grups.length-1].fotos.push({ref:b.dataset.add,peu:'',sub:''});tot()});
+$('bAnt').addEventListener('click',()=>{S.vista--;vista()});$('bSeg').addEventListener('click',()=>{S.vista++;vista()});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){S.vista--;vista()}if(e.key==='ArrowRight'){S.vista++;vista()}});
+new ResizeObserver(()=>vista()).observe($('view'));
+window.albumProva={afegeixFotos,llegeixDocx,S,tot,pagines,dissenya,dissenyaCoberta,posa,fesDocx};
+}
+</script>
+</body>
+</html>
