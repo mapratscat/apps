@@ -180,38 +180,46 @@ function textDe(n){let s='';for(const e of n.getElementsByTagNameNS(W_NS,'*')){i
 async function llegeixDocx(file){
   const zip=await JSZip.loadAsync(file);const part=zip.file('word/document.xml');if(!part)throw new Error('no és un .docx');
   const xml=new DOMParser().parseFromString(await part.async('string'),'application/xml');const body=xml.getElementsByTagNameNS(W_NS,'body')[0];
-  const conf={},grups=[];let g=null;
+  const conf={},grups=[];let g=null,ultim=null;
   const nouGrup=t=>{g={titol:t,fotos:[]};grups.push(g)};
   const posa=(ref,peu,sub)=>{if(!g)nouGrup('');g.fotos.push({ref:String(ref).trim(),peu:majuscules((peu||'').trim()),sub:(sub||'').trim()})};
+  /* plantilla nova: els apartats porten «Apartat:»; una línia sola continua la dedicatòria o el text de contracoberta */
+  const ambApartat=[...body.getElementsByTagNameNS(W_NS,'p')].some(p=>/^\s*apartat\s*:/i.test(textDe(p)));
   for(const ch of body.children){
     if(ch.localName==='p'){const t=textDe(ch).trim();if(!t)continue;
-      const m=t.match(/^([^:\n]{2,24}):\s*([\s\S]*)$/);const k=m&&CLAUS[m[1].toLowerCase().trim()];
-      if(k){if(k!=='_')conf[k]=m[2].trim();continue}
-      const f=t.match(/^(\d+)\s*[.\-–)]+\s*([\s\S]+)$/);if(f){posa(f[1],f[2],'');continue}
+      const m=t.match(/^([^:\n]{2,24}):\s*([\s\S]*)$/);const nom=m&&m[1].toLowerCase().trim();
+      if(nom==='apartat'){nouGrup(majuscules(m[2].trim()));ultim=null;continue}
+      const k=m&&CLAUS[nom];
+      if(k){if(k!=='_')conf[k]=m[2].trim();ultim=k;continue}
+      const f=t.match(/^(\d+)\s*[.\-–)]+\s*([\s\S]+)$/);if(f){posa(f[1],f[2],'');ultim=null;continue}
+      if(ambApartat){if(ultim==='dedicatoria'||ultim==='textContra')conf[ultim]=(conf[ultim]?conf[ultim]+'\n':'')+t;continue}
       nouGrup(majuscules(t))}
-    else if(ch.localName==='tbl'){for(const tr of ch.getElementsByTagNameNS(W_NS,'tr')){
+    else if(ch.localName==='tbl'){ultim=null;for(const tr of ch.getElementsByTagNameNS(W_NS,'tr')){
       const c=[...tr.getElementsByTagNameNS(W_NS,'tc')].map(tc=>[...tc.getElementsByTagNameNS(W_NS,'p')].map(textDe).join('\n').trim());
       if(c[0]&&esRef(c[0]))posa(c[0],c[1],c[2])}}}
   return {conf,grups:grups.filter(x=>x.fotos.length)}}
 
 /* plantilla .docx mínima */
 const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const wp=(t,o={})=>`<w:p><w:pPr><w:spacing w:after="${o.after??80}"/></w:pPr><w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}<w:sz w:val="${(o.sz||12)*2}"/></w:rPr><w:t xml:space="preserve">${String(t).split('\n').map(xe).join('</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r></w:p>`;
+/* wr: un tros de text; blau = el que s'omple, negre = el que no s'ha de tocar */
+const BLAU='1F5FBF';
+const wr=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.blau?`<w:color w:val="${BLAU}"/>`:''}<w:sz w:val="${(o.sz||12)*2}"/></w:rPr><w:t xml:space="preserve">${String(t??'').split('\n').map(xe).join('</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r>`;
+const wpr=(runs,after=80)=>`<w:p><w:pPr><w:spacing w:after="${after}"/></w:pPr>${runs}</w:p>`;
+const wp=(t,o={})=>wpr(wr(t,o),o.after??80);
 const COLS=[1300,4300,3700];
-const wc=(t,i,b)=>`<w:tc><w:tcPr><w:tcW w:w="${COLS[i]}" w:type="dxa"/></w:tcPr>${wp(t,{b,after:0,sz:12})}</w:tc>`;
-const wt=rows=>`<w:tbl><w:tblPr><w:tblW w:w="${COLS.reduce((a,b)=>a+b)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${COLS.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid><w:tr>${wc('Foto',0,1)}${wc('Qui hi surt (d’esquerra a dreta)',1,1)}${wc('Parentiu',2,1)}</w:tr>${rows.map(r=>`<w:tr>${wc(r.ref,0)}${wc(r.peu,1)}${wc(r.sub,2)}</w:tr>`).join('')}</w:tbl>`;
+const wc=(t,i,o)=>`<w:tc><w:tcPr><w:tcW w:w="${COLS[i]}" w:type="dxa"/></w:tcPr>${wp(t,{...o,after:0,sz:12})}</w:tc>`;
+const wt=rows=>`<w:tbl><w:tblPr><w:tblW w:w="${COLS.reduce((a,b)=>a+b)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${COLS.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid><w:tr>${wc('Foto',0,{b:1})}${wc('Qui hi surt (d’esquerra a dreta)',1,{b:1})}${wc('Parentiu',2,{b:1})}</w:tr>${rows.map(r=>`<w:tr>${wc(r.ref,0,{blau:1})}${wc(r.peu,1,{blau:1})}${wc(r.sub,2,{blau:1})}</w:tr>`).join('')}</w:tbl>`;
 async function fesDocx(conf,grups){
-  const nota='Nota: Ompliu aquesta plantilla i deseu-la com a document de Word (.docx). Les línies que comencen amb «Títol:», «Subtítol:», «Dedicatòria:», «Portada:», «Contraportada:» i «Text contraportada:» fan la primera pàgina i la coberta (a «Portada» i «Contraportada» hi va el número d’una foto). Cada línia sola, fora de les taules, és el títol d’un apartat. A cada taula, una fila per foto: el número amb què comença el nom del fitxer, qui hi surt d’esquerra a dreta i el parentiu. Les línies que comencen amb «Nota:» no surten a l’àlbum.';
-  let b=wp(nota,{i:1,sz:10,after:200});
-  b+=[['Títol',conf.titol],['Subtítol',conf.subtitol],['Dedicatòria',conf.dedicatoria],['Portada',conf.portada],['Contraportada',conf.contraportada],['Text contraportada',conf.textContra]].map(([k,v])=>wp(k+': '+(v||''))).join('');
-  for(const g of grups){b+=wp(g.titol||'Fotos',{b:1,sz:16,after:120})+wt(g.fotos)+wp('',{after:120})}
+  let b=wpr(wr('Instruccions: ',{b:1,i:1,sz:10})+wr('Canvieu només el que està ',{i:1,sz:10})+wr('en blau',{i:1,b:1,sz:10,blau:1})+wr('; el que està en negre, deixeu-lo tal com està. A «Portada» i «Contraportada» hi va el número d’una foto. A cada taula, una fila per foto: el número amb què comença el nom del fitxer, qui hi surt d’esquerra a dreta i el parentiu. Per afegir fotos, afegiu files a la taula; per afegir un apartat, copieu una línia «Apartat:» amb la seva taula. Quan acabeu, deseu-lo com a document de Word (.docx).',{i:1,sz:10}),240);
+  b+=[['Títol',conf.titol],['Subtítol',conf.subtitol],['Dedicatòria',conf.dedicatoria],['Portada',conf.portada],['Contraportada',conf.contraportada],['Text contraportada',conf.textContra]].map(([k,v])=>wpr(wr(k+': ')+wr(v||'',{blau:1}))).join('');
+  for(const g of grups){b+=wpr(wr('Apartat: ',{b:1,sz:16})+wr(g.titol||'',{b:1,sz:16,blau:1}),120)+wt(g.fotos)+wp('',{after:120})}
   b+='<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>';
   const z=new JSZip();
   z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
   z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W_NS}"><w:body>${b}</w:body></w:document>`);
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
-const MODEL={conf:{titol:'Maria,',subtitol:'aquesta és la teva família',dedicatoria:'Amb tot l’amor dels teus fills, néts i besnéts.\nNadal',portada:'2',contraportada:'5',textContra:'Tota la família, junta'},
+const MODEL={conf:{titol:'Maria,',subtitol:'aquesta és la teva família',dedicatoria:'Amb tot l’amor dels teus fills, néts i besnéts.\nNadal 2026',portada:'2',contraportada:'5',textContra:'Tota la família, junta'},
   grups:[{titol:'La teva família',fotos:[{ref:'1',peu:'El Pere',sub:'el teu marit'},{ref:'2',peu:'Ets tu, la Maria',sub:''},{ref:'3',peu:'La Laia',sub:'la teva filla'},{ref:'4',peu:'L’Arnau',sub:'el teu nét, fill de la Laia i el Jordi'}]},
          {titol:'Tots junts',fotos:[{ref:'5',peu:'La Laia, tu, el Pere i l’Arnau',sub:'amb la teva filla i el teu nét'}]}]};
 

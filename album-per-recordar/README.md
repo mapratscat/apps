@@ -10,13 +10,11 @@ Eina web per fer un àlbum de fotos familiar per imprimir, pensat per a persones
 
 ## Com es fa servir
 
-1. **Plantilla.** Descarrega la plantilla de Word des de l'aplicació i omple-la:
-   - línies `Títol:`, `Subtítol:`, `Dedicatòria:`, `Portada:`, `Contraportada:` i `Text contraportada:` per a la primera pàgina i la coberta (a `Portada` i `Contraportada` hi va el número d'una foto);
-   - cada línia sola, fora de les taules, és el títol d'un apartat;
-   - a les taules, una fila per foto: **número**, **qui hi surt** i **parentiu**;
-   - les línies que comencen amb `Nota:` no surten a l'àlbum.
+1. **Plantilla.** Descarrega la plantilla de Word des de l'aplicació i omple-la. **Només es canvia el que està en blau**; el que està en negre (`Títol:`, `Apartat:`, les capçaleres de les taules…) es deixa tal com està.
+   - `Títol`, `Subtítol`, `Dedicatòria`, `Portada`, `Contraportada` i `Text contraportada` fan la primera pàgina i la coberta (a `Portada` i `Contraportada` hi va el número d'una foto);
+   - cada `Apartat:` porta el nom de l'apartat i, a sota, una taula amb una fila per foto: **número**, **qui hi surt** i **parentiu**.
 
-   També accepta llistes senzilles, una foto per línia: `12.- La Laia i el Jordi`.
+   També accepta llistes senzilles, sense `Apartat:`: cada línia sola és el títol d'un apartat, i una foto per línia: `12.- La Laia i el Jordi`.
    Desa-la com a **.docx** (els .doc antics no es poden llegir).
 2. **Fotos.** Puja les fotos. El nom de cada fitxer ha de començar pel número de la plantilla (`1.- Avi.jpg`, `12 Laia.jpg`). També es poden posar a la plantilla pel nom del fitxer.
 3. **Revisa** l'àlbum a doble pàgina, corregeix els peus, canvia l'ordre o afegeix les fotos que hagin quedat fora.
