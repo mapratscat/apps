@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STTAIRS Module Builder</title>
+<meta name="description" content="Converteix el Word d'un mòdul STTAIRS (plantilla oficial) en una còpia de seguretat de Moodle (.mbz) per restaurar-la al tema del mòdul, amb l'informe de producció i el coneixement de l'assistent d'IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: eina de producció sòbria, institucional, que inspira confiança
+   IDEA: un full de muntatge: del document a l'aula virtual, en tres passos
+   PICTURE: l'arbre del mòdul (subseccions i recursos) amb la vista prèvia al costat
+   COLOUR and TYPE: blau STTAIRS #007AC3, tinta #12263A, acció ataronjada només als avisos; Inter
+   LAYOUT: capçalera, passos 1-2-3 en una columna; revisió en dues columnes */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#0f1720);--card:light-dark(#fff,#16212c);--ink:light-dark(#12263A,#e6edf3);--soft:light-dark(#5b6b7c,#9fb0c0);--line:light-dark(#dbe3ea,#2a3846);--blue:light-dark(#006aa9,#5cb8f0);--blue-bg:light-dark(#e8f3fa,#12324a);--warn:light-dark(#8a4500,#ffb46b);--warn-bg:light-dark(#fff4e5,#3a2a14);--ok:light-dark(#1e6b23,#8fd694);--ok-bg:light-dark(#eaf5eb,#173a1b);--act:light-dark(#5b2c83,#c9a6ec);--act-bg:light-dark(#f3edf8,#2c2040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.5vw,28px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.sec{background:transparent;color:var(--blue)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.muted{color:var(--soft)}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#12263A;color:#fff;padding:28px 0 24px}
+header .row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+header h1{font-size:clamp(28px,4vw,40px);font-weight:700}
+header p{margin:8px 0 0;color:#c9d6e2;max-width:62ch}
+.steps{display:flex;gap:8px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.steps li{font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid #3c5670;color:#c9d6e2}
+.steps li.on{background:#007AC3;border-color:#007AC3;color:#fff}
+</style>
+<header>
+  <div class="wrap row">
+    <div>
+      <h1>STTAIRS · Module Builder</h1>
+      <p>Del Word del mòdul a la còpia de seguretat de Moodle. Puja el document fet amb la plantilla oficial, revisa'n l'estructura i descarrega el paquet per restaurar-lo al tema del mòdul.</p>
+    </div>
+    <ol class="steps" id="steps"><li class="on">1 · Word</li><li>2 · Revisió</li><li>3 · Paquet</li></ol>
+  </div>
+</header>
+
+<style>
+main{padding:28px 0 56px;display:grid;gap:22px}
+.drop{display:block;overflow-wrap:anywhere;border:2px dashed var(--line);border-radius:10px;padding:34px 20px;text-align:center;cursor:pointer;background:var(--card)}
+.drop.over{border-color:var(--blue);background:var(--blue-bg)}
+.drop strong{display:block;font-size:20px;margin-bottom:6px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.field select{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px}
+.ficha{font-size:14px;margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.ficha dt{font-weight:600}.ficha dd{margin:0}
+.alert{padding:10px 14px;border-radius:8px;font-size:15px;margin-top:12px}
+.alert.warn{background:var(--warn-bg);color:var(--warn)}
+.alert.ok{background:var(--ok-bg);color:var(--ok)}
+</style>
+<main class="wrap">
+  <section class="card" id="s1" aria-labelledby="t1">
+    <h2 id="t1" style="font-size:24px">1 · Puja el Word del mòdul</h2>
+    <p class="muted">Ha d'estar fet amb la plantilla oficial STTAIRS (estils Títol 1-3, Producción, Actividad, Nota de producción i Asistente IA). El document no surt del teu ordinador: tot es processa al navegador. <a href="STTAIRS_Plantilla_contenidos_modulo.docx" download>Descarrega la plantilla oficial</a>.</p>
+    <label class="drop" id="drop" tabindex="0">
+      <strong>Arrossega aquí el fitxer .docx</strong>
+      <span class="muted">o fes clic per triar-lo</span>
+      <input type="file" id="file" accept=".docx" hidden>
+    </label>
+    <div id="loaded" hidden>
+      <dl class="ficha" id="ficha"></dl>
+      <div class="meta">
+        <div class="field"><label for="pw">Pathway (curs de destinació)</label><select id="pw"></select></div>
+        <div class="field"><label for="mod">Mòdul (tema de destinació)</label><select id="mod"></select></div>
+      </div>
+      <div id="metaMsg"></div>
+    </div>
+  </section>
+
+<style>
+.review{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+@media(max-width:860px){.review{grid-template-columns:1fr}}
+.tree{list-style:none;margin:0;padding:0}
+.tree>li{margin-bottom:14px}
+.sub{font-weight:700;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.sub::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--pwc,#2E7D32);flex:none}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 6px;border-radius:8px;cursor:pointer}
+.res:hover,.res.sel{background:var(--blue-bg)}
+.res input{width:20px;height:20px}
+.res .t{font-size:15px}.res .n{font-size:13px;color:var(--soft)}
+.res select{min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 6px;font-size:14px}
+.res.off .t{text-decoration:line-through;color:var(--soft)}
+.act{margin:4px 0 4px 34px;font-size:14px;color:var(--act);background:var(--act-bg);border-radius:6px;padding:6px 10px}
+.prev{position:sticky;top:12px}
+.prev .frame{border:1px solid var(--line);border-radius:8px;padding:18px;max-height:70vh;overflow:auto;background:light-dark(#fff,#1b2733);font-size:15px}
+.prev .frame table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+.prev .frame th,.prev .frame td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.prev .frame img{max-width:100%;height:auto}
+.prev .chap{font-size:13px;color:var(--soft);margin:18px 0 4px;text-transform:none}
+.opts{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:15px}
+.opts label{display:flex;gap:8px;align-items:center}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.sum div{background:var(--bg);border-radius:8px;padding:10px 12px}
+.sum b{display:block;font-size:26px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+details ul{font-size:14px;padding-left:20px}
+</style>
+  <section class="card" id="s2" aria-labelledby="t2" hidden>
+    <h2 id="t2" style="font-size:24px">2 · Revisa l'estructura</h2>
+    <p class="muted">Cada Títol 1 serà una subsecció del tema i cada Títol 2 un recurs. Tria com es presenta cada recurs, desmarca el que no s'hagi de publicar i comprova'n el contingut a la dreta.</p>
+    <div class="sum" id="sum"></div>
+    <div class="review">
+      <div><ul class="tree" id="tree"></ul>
+        <div class="opts">
+          <label><input type="checkbox" id="optCompass" checked> Afegeix la brúixola del Pathway</label>
+          <label><input type="checkbox" id="optSub" checked> Fases com a subseccions</label>
+        </div>
+        <details id="avisos"><summary>Avisos i notes de producció</summary><ul id="avList"></ul></details>
+      </div>
+      <div class="prev"><div class="muted" id="prevTitle" style="font-size:14px;margin-bottom:6px">Vista prèvia</div><div class="frame" id="frame"><p class="muted">Selecciona un recurs per veure'n el contingut.</p></div></div>
+    </div>
+  </section>
+
+<style>
+.gen{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.state{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.how{counter-reset:s;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.how li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
+.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:12px 16px;margin-top:16px;font-size:15px}
+.warnbox ul{margin:6px 0 0;padding-left:20px}
+</style>
+  <section class="card" id="s3" aria-labelledby="t3" hidden>
+    <h2 id="t3" style="font-size:24px">3 · Genera el paquet i restaura'l</h2>
+    <div class="gen">
+      <button class="btn" id="genBtn">Genera i descarrega el paquet .mbz</button>
+      <button class="btn sec" id="repBtn">Informe de producció (.docx)</button>
+      <button class="btn sec" id="asiBtn">Coneixement de l'assistent IA (.docx)</button>
+    </div>
+    <div class="state" id="state"></div>
+    <h3 style="font-size:19px;margin-top:22px">Com es restaura a Moodle</h3>
+    <ol class="how" id="how"></ol>
+    <div class="warnbox"><strong>Abans de restaurar</strong>
+      <ul>
+        <li>Tria sempre «Merge the backup course into this course». No triïs «Delete the contents…»: esborraria la resta del curs.</li>
+        <li>Restaurar dues vegades el mateix mòdul en duplica el contingut. Per corregir-lo, buida primer el tema.</li>
+        <li>El Builder serveix per a la construcció inicial. Un cop afegides les activitats a mà, els canvis es fan directament a Moodle.</li>
+        <li>Les activitats (H5P, qüestionaris, tasques) no s'inclouen: l'informe de producció indica on va cadascuna.</li>
+      </ul>
+    </div>
+  </section>
+  <p class="muted" style="font-size:13px">STTAIRS · Erasmus+ KA220-SCH 2025-1-ES01-KA220-SCH-000356472 · Compatible amb el Moodle 5.2.3 de STTAIRS (SRCE). Un paquet generat no es considera compatible fins que se n'ha verificat la restauració.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="template.js"></script>
+<script src="builder-core.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const P = STTB.PATHWAYS;
+  let parsed = null, fileName = "", sel = null, blobUrls = {};
+  const TYPES = { page: "Pàgina", book: "Llibre", label: "Àrea de text" };
+
+  $("pw").innerHTML = '<option value="">— Tria —</option>' + Object.values(P).map(p => `<option value="${p.id}">Pathway ${p.id} · ${esc(p.title)}</option>`).join("");
+  const fillMods = () => {
+    const p = P[$("pw").value];
+    $("mod").innerHTML = '<option value="">— Tria —</option>' + [1, 2, 3, 4, 5].map(i => `<option value="${i}">M${i}${p ? " · " + esc(p.modules[i - 1]) : ""}</option>`).join("");
+  };
+  fillMods();
+
+  const drop = $("drop");
+  drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } });
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
+  $("file").addEventListener("change", e => { if (e.target.files[0]) load(e.target.files[0]); });
+
+  async function load(f) {
+    if (!/\.docx$/i.test(f.name)) { msg("warn", "El fitxer ha de ser un document de Word (.docx)."); $("loaded").hidden = false; return; }
+    fileName = f.name;
+    drop.querySelector("strong").textContent = f.name;
+    drop.querySelector("span").textContent = "Llegint el document…";
+    try {
+      parsed = await STTB.parseDocx(await f.arrayBuffer(), JSZip);
+    } catch (err) {
+      console.error(err); drop.querySelector("span").textContent = "No s'ha pogut llegir el document. És un .docx vàlid?"; return;
+    }
+    drop.querySelector("span").textContent = "Document llegit · fes clic per canviar-lo";
+    Object.values(blobUrls).forEach(URL.revokeObjectURL); blobUrls = {};
+    for (const [k, m] of Object.entries(parsed.media)) blobUrls[k] = URL.createObjectURL(new Blob([m.data]));
+    $("loaded").hidden = false;
+    const keys = Object.keys(parsed.meta);
+    $("ficha").innerHTML = keys.length ? keys.map(k => `<dt>${esc(k)}</dt><dd>${esc(parsed.meta[k])}</dd>`).join("") : "";
+    $("pw").value = parsed.pathway; fillMods(); $("mod").value = parsed.module || "";
+    const nres = parsed.blocks.reduce((a, b) => a + b.resources.length, 0);
+    if (!keys.length) msg("warn", "No s'ha trobat la fitxa del mòdul. Tria el Pathway i el mòdul a mà.");
+    else if (!nres) msg("warn", "No s'ha trobat cap recurs (Títol 2). Comprova que el document fa servir els estils de la plantilla.");
+    else msg("ok", `S'han trobat ${parsed.blocks.length} blocs i ${nres} recursos.`);
+    renderReview(); refresh();
+  }
+  const msg = (k, t) => { $("metaMsg").innerHTML = `<div class="alert ${k}">${esc(t)}</div>`; };
+
+  function renderReview() {
+    const acts = parsed.report.filter(r => r.kind === "activity");
+    const av = parsed.report.filter(r => r.kind === "aviso" || r.kind === "nota");
+    const nres = parsed.blocks.reduce((a, b) => a + b.resources.length, 0);
+    $("sum").innerHTML = [[parsed.blocks.length, "subseccions"], [nres, "recursos"], [acts.length, "activitats a mà"], [Object.keys(parsed.media).length, "imatges"], [parsed.assistant.length ? "Sí" : "No", "apartat per a l'assistent"]]
+      .map(([n, l]) => `<div><b>${esc(n)}</b><span class="muted" style="font-size:14px">${esc(l)}</span></div>`).join("");
+    let html = "";
+    parsed.blocks.forEach((b, bi) => {
+      html += `<li><div class="sub">${esc(b.title || "(sense títol)")}</div>`;
+      b.resources.forEach((r, ri) => {
+        const n = r.chapters.length ? `${r.chapters.length} apartats` : "";
+        html += `<div class="res${r.include ? "" : " off"}" data-b="${bi}" data-r="${ri}">
+          <input type="checkbox" ${r.include ? "checked" : ""} aria-label="Publica ${esc(r.title)}">
+          <span><span class="t">${esc(r.title)}</span> <span class="n">${n}</span></span>
+          <select aria-label="Tipus de recurs per a ${esc(r.title)}">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}"${r.type === k ? " selected" : ""}>${v}</option>`).join("")}</select></div>`;
+        acts.filter(a => a.block === b.title && a.after === r.title).forEach(a => { html += `<div class="act">Activitat a mà: ${esc(a.title)}</div>`; });
+      });
+      acts.filter(a => a.block === b.title && !a.after).forEach(a => { html += `<div class="act">Activitat a mà: ${esc(a.title)}</div>`; });
+      html += "</li>";
+    });
+    $("tree").innerHTML = html;
+    $("avList").innerHTML = av.length ? av.map(a => `<li><strong>${esc(a.pos)}:</strong> ${esc(a.title)}</li>`).join("") : "<li>Cap avís.</li>";
+    $("avisos").open = av.some(a => a.kind === "aviso");
+  }
+
+  $("tree").addEventListener("change", e => {
+    const row = e.target.closest(".res"); if (!row) return;
+    const r = parsed.blocks[row.dataset.b].resources[row.dataset.r];
+    if (e.target.type === "checkbox") { r.include = e.target.checked; row.classList.toggle("off", !r.include); }
+    if (e.target.tagName === "SELECT") {
+      r.type = e.target.value;
+      if (r.type === "book" && !r.chapters.length) setTimeout(() => alertRow(row, "Sense Títols 3, el llibre tindrà un sol capítol."), 0);
+      if (r.type === "label" && (r.intro.join("") + r.chapters.map(c => c.html.join("")).join("")).length > 1500) setTimeout(() => alertRow(row, "Contingut llarg: es veurà sencer a la pàgina del curs. Millor una Pàgina."), 0);
+    }
+    show(row.dataset.b, row.dataset.r); refresh();
+  });
+  $("tree").addEventListener("click", e => { const row = e.target.closest(".res"); if (row && !["INPUT", "SELECT", "OPTION"].includes(e.target.tagName)) show(row.dataset.b, row.dataset.r); });
+  const alertRow = (row, t) => { const d = document.createElement("div"); d.className = "alert warn"; d.style.margin = "4px 0 6px 34px"; d.textContent = t; row.after(d); setTimeout(() => d.remove(), 6000); };
+
+  const withImgs = h => h.replace(/\{\{img:(img\d+)\}\}/g, (m, k) => parsed.media[k] ? `<img src="${blobUrls[k]}" alt="${esc(parsed.media[k].alt)}">` : "");
+  function show(bi, ri) {
+    sel = [bi, ri];
+    document.querySelectorAll(".res").forEach(x => x.classList.toggle("sel", x.dataset.b == bi && x.dataset.r == ri));
+    const r = parsed.blocks[bi].resources[ri];
+    $("prevTitle").textContent = `Vista prèvia · ${TYPES[r.type]} · ${r.title}`;
+    let h = `<h2 style="font-size:20px;margin-bottom:10px">${esc(r.title)}</h2>` + r.intro.join("");
+    for (const [i, c] of r.chapters.entries()) h += r.type === "book" ? `<p class="chap">Capítol ${i + 1}</p><h3>${esc(c.title)}</h3>${c.html.join("")}` : `<h3>${esc(c.title)}</h3>${c.html.join("")}`;
+    $("frame").innerHTML = withImgs(h);
+  }
+
+  function ready() { return parsed && P[$("pw").value] && +$("mod").value; }
+  function refresh() {
+    const ok = ready();
+    $("s2").hidden = !parsed; $("s3").hidden = !parsed;
+    ["genBtn", "repBtn", "asiBtn"].forEach(id => $(id).disabled = !ok);
+    const steps = $("steps").children;
+    steps[1].classList.toggle("on", !!parsed); steps[2].classList.toggle("on", !!ok);
+    const p = P[$("pw").value], m = +$("mod").value;
+    document.documentElement.style.setProperty("--pwc", p ? p.accent : "#5b6b7c");
+    $("how").innerHTML = [
+      `Obre el curs <strong>STTAIRS · Pathway ${p ? p.id + " · " + esc(p.title) : "…"}</strong> a Moodle.`,
+      "Menú del curs: <strong>More › Course reuse</strong> i tria <strong>Restore</strong>.",
+      "Puja el fitxer .mbz i fes clic a <strong>Restore</strong> i després a <strong>Continue</strong>.",
+      "A «Restore into this course», marca <strong>Merge the backup course into this course</strong> i <strong>Continue</strong>.",
+      "A les pantalles de configuració i d'esquema no canviïs res: <strong>Next</strong>.",
+      `<strong>Perform restore</strong>. El contingut apareixerà al <strong>tema ${m || "…"}</strong>${p && m ? " (M" + m + " · " + esc(p.modules[m - 1]) + ")" : ""}.`,
+      "Amb l'informe de producció, crea a mà les activitats al lloc que s'hi indica.",
+    ].map(x => `<li><span>${x}</span></li>`).join("");
+  }
+  $("pw").addEventListener("change", () => { const v = $("mod").value; fillMods(); $("mod").value = v; refresh(); });
+  $("mod").addEventListener("change", refresh);
+
+  function save(data, name) {
+    const url = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }));
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  const base = () => `STTAIRS-Pathway${$("pw").value}-M${$("mod").value}`;
+  const state = (cls, t) => { $("state").innerHTML = `<span class="badge" style="background:var(--${cls}-bg);color:var(--${cls})">${esc(t)}</span>`; };
+
+  $("genBtn").addEventListener("click", async () => {
+    if (!ready()) return;
+    const btn = $("genBtn"); btn.disabled = true; btn.textContent = "Generant…";
+    try {
+      const spec = STTB.buildSpec(parsed, $("pw").value, +$("mod").value, { compass: $("optCompass").checked, subsections: $("optSub").checked });
+      const mbz = await STTB.buildMbz(spec, parsed, STTB_TEMPLATE);
+      save(mbz, base() + ".mbz");
+      const n = parsed.blocks.reduce((a, b) => a + b.resources.filter(r => r.include).length, 0);
+      state("ok", `Paquet generat (${n} recursos, ${(mbz.length / 1024).toFixed(0)} KB) · pendent de restaurar i verificar a Moodle`);
+    } catch (err) { console.error(err); state("warn", "No s'ha pogut generar el paquet: " + err.message); }
+    btn.disabled = false; btn.textContent = "Genera i descarrega el paquet .mbz";
+  });
+  $("repBtn").addEventListener("click", async () => { if (ready()) save(await STTB.reportDocx(parsed, $("pw").value, +$("mod").value, JSZip), base() + "-informe-produccio.docx"); });
+  $("asiBtn").addEventListener("click", async () => { if (ready()) save(await STTB.assistantDocx(parsed, $("pw").value, +$("mod").value, JSZip), base() + "-assistent-IA.docx"); });
+  refresh();
+}
+</script>
+</body>
+</html>
