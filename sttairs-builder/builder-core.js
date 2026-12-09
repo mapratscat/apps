@@ -220,6 +220,28 @@
     return { meta, blocks, report, assistant, media, pathway: PATHWAYS[pw] ? pw : "", module: mod >= 1 && mod <= 5 ? mod : 0 };
   }
 
+  // ------------------------------------------------------------------ vídeo
+  const VIDEO_RX = /v[íi]deo/i;
+  const SCRIPT_RX = /gui[oóó]n|gui[oó]\b|guió|locuci|transcrip|script|narraci/i;
+  const plainText = h => h.replace(/<br>/g, "\n").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim();
+
+  function findVideo(parsed) {
+    for (const [bi, b] of parsed.blocks.entries()) for (const [ri, r] of b.resources.entries()) if (VIDEO_RX.test(r.title)) return [bi, ri];
+    return null;
+  }
+  function videoScript(r) {
+    const ch = r.chapters.find(c => SCRIPT_RX.test(c.title));
+    const html = ch ? ch.html : r.intro;
+    return html.map(plainText).map(t => t.replace(/^[«"“]+|[»"”]+$/g, "").trim()).filter(t => t && !/^https?:\/\//.test(t));
+  }
+  function videoKit(parsed, pathwayId, moduleNum, r) {
+    const pw = PATHWAYS[pathwayId];
+    return { meta: { pathway: `Pathway ${pw.id} · ${pw.title}`, moduleShort: `M${moduleNum}`, module: pw.modules[moduleNum - 1],
+      lang: (parsed.meta["Idioma"] || parsed.meta["Llengua"] || parsed.meta["Language"] || "").trim().slice(0, 2).toLowerCase(),
+      source: "STTAIRS Module Builder" },
+      video: { title: r.title, transcript: videoScript(r), slides: [] } };
+  }
+
   // ------------------------------------------------------------------ spec
   function compassHtml(pw, current) {
     const items = pw.modules.map((t, i) => i + 1 === current
@@ -229,7 +251,7 @@
   }
 
   function resourceItem(r) {
-    const intro = r.intro.join("");
+    const intro = (r.video ? `{{video:${r.video}}}` : "") + r.intro.join("");
     if (r.type === "book") {
       const chapters = r.chapters.map(c => ({ title: c.title, html: c.html.join("") }));
       if (intro) { if (chapters.length) chapters[0].html = intro + chapters[0].html; else chapters.push({ title: r.title, html: intro }); }
@@ -296,7 +318,7 @@
       }
       return out;
     }
-    const mimeOf = n => ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" })[n.split(".").pop().toLowerCase()] || "application/octet-stream";
+    const mimeOf = n => ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp4: "video/mp4", webm: "video/webm", vtt: "text/vtt" })[n.split(".").pop().toLowerCase()] || "application/octet-stream";
 
     async function resolveImages(html, ctx, comp, area, itemid) {
       const fids = [];
@@ -306,6 +328,19 @@
         if (!m) { html = html.replace(`{{img:${ref}}}`, ""); continue; }
         fids.push(...await addFile(ctx, comp, area, itemid, m.name, m.data));
         html = html.replace(`{{img:${ref}}}`, `<img class="img-fluid" src="@@PLUGINFILE@@/${encodeURIComponent(m.name)}" alt="${escAttr(m.alt)}">`);
+      }
+      for (const m2 of [...html.matchAll(/\{\{video:([\w-]+)\}\}/g)]) {
+        const v = parsed.media[m2[1]];
+        if (!v) { html = html.replace(m2[0], ""); continue; }
+        fids.push(...await addFile(ctx, comp, area, itemid, v.name, v.data));
+        let track = "";
+        if (v.vtt && parsed.media[v.vtt]) {
+          const t = parsed.media[v.vtt];
+          fids.push(...await addFile(ctx, comp, area, itemid, t.name, t.data));
+          track = `<track kind="captions" src="@@PLUGINFILE@@/${encodeURIComponent(t.name)}" srclang="${escAttr(v.lang || "es")}" label="${escAttr(v.langLabel || "Subtítulos")}" default>`;
+        }
+        html = html.replace(m2[0], `<div class="sttairs-video"><video controls preload="metadata" width="1280" height="720" style="max-width:100%;height:auto">` +
+          `<source src="@@PLUGINFILE@@/${encodeURIComponent(v.name)}" type="video/mp4">${track}</video></div>`);
       }
       return [html, fids];
     }
@@ -568,6 +603,12 @@
     return wordFile(JSZip, b);
   }
 
-  root.STTB = { PATHWAYS, parseDocx, buildSpec, buildMbz, reportDocx, assistantDocx, compassHtml };
+  function srtToVtt(txt) {
+    const t = String(txt).replace(/\r/g, "").trim();
+    if (t.startsWith("WEBVTT")) return t + "\n";
+    return "WEBVTT\n\n" + t.replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g, "$1.$2") + "\n";
+  }
+
+  root.STTB = { PATHWAYS, parseDocx, buildSpec, buildMbz, reportDocx, assistantDocx, compassHtml, findVideo, videoScript, videoKit, srtToVtt };
   if (typeof module !== "undefined") module.exports = root.STTB;
 })(typeof globalThis !== "undefined" ? globalThis : this);

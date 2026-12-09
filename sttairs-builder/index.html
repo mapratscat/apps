@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STTAIRS Module Builder</title>
-<meta name="description" content="Converteix el Word d'un mòdul STTAIRS (plantilla oficial) en una còpia de seguretat de Moodle (.mbz) per restaurar-la al tema del mòdul, amb l'informe de producció i el coneixement de l'assistent d'IA.">
+<meta name="description" content="Converteix el Word d'un mòdul STTAIRS (plantilla oficial) en una còpia de seguretat de Moodle (.mbz) per restaurar-la al tema del mòdul, amb l'informe de producció, el coneixement de l'assistent d'IA i el vídeo del mòdul fet amb el STTAIRS Video Studio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -138,6 +138,43 @@ details ul{font-size:14px;padding-left:20px}
 .warnbox{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:12px 16px;margin-top:16px;font-size:15px}
 .warnbox ul{margin:6px 0 0;padding-left:20px}
 </style>
+<style>
+.vid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.vid{grid-template-columns:1fr}}
+.vid h3{font-size:17px;margin-bottom:8px}
+.vid ol{margin:8px 0 0;padding-left:20px;font-size:15px}
+.files{display:grid;gap:10px;margin-top:6px}
+.files label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.files input[type=file]{font-size:14px}
+.vinfo{font-size:14px;color:var(--soft);margin-top:6px}
+</style>
+  <section class="card" id="sv" aria-labelledby="tv" hidden>
+    <h2 id="tv" style="font-size:24px">Vídeo del mòdul (opcional)</h2>
+    <p class="muted">El guió del vídeo surt del Word. Prepara el vídeo amb el STTAIRS Video Studio i torna'l a pujar aquí: anirà incrustat a la pàgina del vídeo, amb subtítols.</p>
+    <div class="field" style="max-width:520px"><label for="vidRes">Recurs on va el vídeo</label><select id="vidRes"></select></div>
+    <div class="vid" style="margin-top:14px">
+      <div>
+        <h3>1 · Crea el vídeo</h3>
+        <button class="btn sec" id="kitBtn">Descarrega el kit per al Video Studio (.json)</button>
+        <p class="vinfo" id="kitInfo"></p>
+        <ol>
+          <li>Obre el <a href="../sttairs-video-studio/" target="_blank" rel="noopener">STTAIRS Video Studio</a> amb Chrome o Edge.</li>
+          <li>Pas 1: <strong>Importar JSON</strong> i tria el kit.</li>
+          <li>Pas 2: tria el presentador o la presentadora.</li>
+          <li>Pas 5: <strong>Descarregar vídeo amb veu</strong> (MP4) i, a «Altres descàrregues», <strong>Subtítols per a Moodle (.vtt)</strong>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>2 · Puja el vídeo acabat</h3>
+        <div class="files">
+          <label>Vídeo (.mp4)<input type="file" id="vidFile" accept="video/mp4,.mp4"></label>
+          <label>Subtítols (.vtt o .srt)<input type="file" id="vttFile" accept=".vtt,.srt,.txt,text/vtt"></label>
+        </div>
+        <p class="vinfo" id="vidInfo">Sense vídeo: la pàgina es publicarà amb el guió com a transcripció.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="card" id="s3" aria-labelledby="t3" hidden>
     <h2 id="t3" style="font-size:24px">3 · Genera el paquet i restaura'l</h2>
     <div class="gen">
@@ -206,7 +243,7 @@ details ul{font-size:14px;padding-left:20px}
     if (!keys.length) msg("warn", "No s'ha trobat la fitxa del mòdul. Tria el Pathway i el mòdul a mà.");
     else if (!nres) msg("warn", "No s'ha trobat cap recurs (Títol 2). Comprova que el document fa servir els estils de la plantilla.");
     else msg("ok", `S'han trobat ${parsed.blocks.length} blocs i ${nres} recursos.`);
-    renderReview(); refresh();
+    renderReview(); renderVideo(); refresh();
   }
   const msg = (k, t) => { $("metaMsg").innerHTML = `<div class="alert ${k}">${esc(t)}</div>`; };
 
@@ -260,10 +297,57 @@ details ul{font-size:14px;padding-left:20px}
     $("frame").innerHTML = withImgs(h);
   }
 
+  // ---------- vídeo
+  const LANGS = { es: "Español", ca: "Català", en: "English", pt: "Português", hr: "Hrvatski", tr: "Türkçe", gl: "Galego" };
+  let vid = null, vtt = null;
+  const allRes = () => parsed ? parsed.blocks.flatMap((b, bi) => b.resources.map((r, ri) => ({ r, key: bi + ":" + ri, label: (b.title ? b.title + " › " : "") + r.title }))) : [];
+  const curVideoRes = () => { const k = $("vidRes").value; if (!k) return null; const [bi, ri] = k.split(":").map(Number); return parsed.blocks[bi].resources[ri]; };
+  function renderVideo() {
+    const found = STTB.findVideo(parsed);
+    const opts = allRes();
+    $("vidRes").innerHTML = '<option value="">— Aquest mòdul no té vídeo —</option>' + opts.map(o => `<option value="${o.key}">${esc(o.label)}</option>`).join("");
+    $("vidRes").value = found ? found.join(":") : "";
+    vid = vtt = null; $("vidFile").value = ""; $("vttFile").value = "";
+    updVideo();
+  }
+  function updVideo() {
+    const r = curVideoRes();
+    for (const o of allRes()) delete o.r.video;
+    $("kitBtn").disabled = !r || !ready();
+    if (!r) { $("kitInfo").textContent = "Tria el recurs que conté el guió del vídeo."; }
+    else { const n = STTB.videoScript(r).length; $("kitInfo").textContent = n ? `Guió trobat: ${n} paràgrafs, a «${r.title}».` : "No s'ha trobat el guió: posa'l en un Títol 3 «Guion de locución» o «Transcripción» dins d'aquest recurs."; }
+    let t = "Sense vídeo: la pàgina es publicarà amb el guió com a transcripció.";
+    if (vid) {
+      const mb = vid.size / 1048576;
+      t = `Vídeo: ${vid.name} (${mb.toFixed(1)} MB)` + (vtt ? ` · subtítols: ${vtt.name}` : " · sense subtítols: recomanable afegir-los (WCAG 2.1 AA)") + ".";
+      if (mb > 50) t += " Atenció: passa de 50 MB i pot superar el límit de pujada de Moodle; millor el vídeo a 720p.";
+      if (r) r.video = "vid1";
+    }
+    $("vidInfo").textContent = t;
+  }
+  $("vidRes").addEventListener("change", updVideo);
+  $("vidFile").addEventListener("change", e => { vid = e.target.files[0] || null; updVideo(); });
+  $("vttFile").addEventListener("change", e => { vtt = e.target.files[0] || null; updVideo(); });
+  $("kitBtn").addEventListener("click", () => {
+    const r = curVideoRes(); if (!r || !ready()) return;
+    const kit = STTB.videoKit(parsed, $("pw").value, +$("mod").value, r);
+    save(JSON.stringify(kit, null, 1), `${base()}-kit-video.json`);
+  });
+  async function attachVideo() {
+    delete parsed.media.vid1; delete parsed.media.vtt1;
+    const r = curVideoRes();
+    if (!vid || !r) return;
+    const lang = (parsed.meta["Idioma"] || "es").trim().slice(0, 2).toLowerCase();
+    parsed.media.vid1 = { name: `video-${base()}.mp4`, data: new Uint8Array(await vid.arrayBuffer()), alt: "", vtt: vtt ? "vtt1" : null, lang, langLabel: LANGS[lang] || lang };
+    if (vtt) parsed.media.vtt1 = { name: `video-${base()}.vtt`, data: new TextEncoder().encode(STTB.srtToVtt(await vtt.text())) };
+    r.video = "vid1";
+  }
+
   function ready() { return parsed && P[$("pw").value] && +$("mod").value; }
   function refresh() {
     const ok = ready();
-    $("s2").hidden = !parsed; $("s3").hidden = !parsed;
+    $("s2").hidden = !parsed; $("s3").hidden = !parsed; $("sv").hidden = !parsed;
+    if (parsed) $("kitBtn").disabled = !ok || !curVideoRes();
     ["genBtn", "repBtn", "asiBtn"].forEach(id => $(id).disabled = !ok);
     const steps = $("steps").children;
     steps[1].classList.toggle("on", !!parsed); steps[2].classList.toggle("on", !!ok);
@@ -294,11 +378,13 @@ details ul{font-size:14px;padding-left:20px}
     if (!ready()) return;
     const btn = $("genBtn"); btn.disabled = true; btn.textContent = "Generant…";
     try {
+      await attachVideo();
       const spec = STTB.buildSpec(parsed, $("pw").value, +$("mod").value, { compass: $("optCompass").checked, subsections: $("optSub").checked });
       const mbz = await STTB.buildMbz(spec, parsed, STTB_TEMPLATE);
       save(mbz, base() + ".mbz");
       const n = parsed.blocks.reduce((a, b) => a + b.resources.filter(r => r.include).length, 0);
-      state("ok", `Paquet generat (${n} recursos, ${(mbz.length / 1024).toFixed(0)} KB) · pendent de restaurar i verificar a Moodle`);
+      const size = mbz.length > 1048576 ? `${(mbz.length / 1048576).toFixed(1)} MB` : `${(mbz.length / 1024).toFixed(0)} KB`;
+      state("ok", `Paquet generat (${n} recursos${parsed.media.vid1 ? ", amb vídeo" : ""}, ${size}) · pendent de restaurar i verificar a Moodle`);
     } catch (err) { console.error(err); state("warn", "No s'ha pogut generar el paquet: " + err.message); }
     btn.disabled = false; btn.textContent = "Genera i descarrega el paquet .mbz";
   });
