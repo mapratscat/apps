@@ -6,6 +6,8 @@ Eina web per fer un àlbum de fotos familiar per imprimir, pensat per a persones
 - a sota, **qui hi surt** (d'esquerra a dreta) i **quin parentiu té**, en lletra ben grossa («La Laia — la teva filla»);
 - apartats amb pàgina de títol, primera pàgina amb dedicatòria, i coberta i contracoberta.
 
+En **català, castellà i anglès** (botons CAT · ESP · ENG; també `?lang=ca|es|en`). La plantilla de Word surt en l'idioma triat, i es pot llegir una plantilla en qualsevol dels tres idiomes.
+
 **Les fotos no surten de l'ordinador**: tot es fa dins del navegador, sense pujar res a cap servidor.
 
 ## Com es fa servir

@@ -25,6 +25,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyp
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
 h2{font-size:24px;line-height:1.15;margin:0 0 12px}
 .lead{max-width:62ch;color:var(--soft);margin:0}
+.langs{display:flex;justify-content:flex-end;gap:6px;margin:-8px 0 8px}.langs button{min-height:40px;padding:4px 12px;font-size:15px;font-weight:700;color:var(--soft)}
+.langs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--paper)}
 .exemple{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:14px 0 0;color:var(--soft);font-size:15px}.exemple button{width:auto;margin:0}
 .priv{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding:6px 12px;border-radius:99px;background:var(--blueBg);color:var(--blue);font-size:15px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
@@ -85,67 +87,68 @@ textarea{min-height:70px;resize:vertical}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Àlbum per recordar</h1>
-  <p class="lead">Fes un àlbum de fotos per imprimir amb una foto per pàgina i, a sota, qui hi surt i quin parentiu té, en lletra ben grossa. Va bé per a persones grans o amb problemes de memòria, com l'Alzheimer.</p>
-  <div class="priv">Les fotos no surten del teu ordinador: tot es fa dins del navegador.</div>
-  <p class="exemple"><button id="bExemple" type="button">Mira un exemple</button> <span>Un àlbum d'una família inventada i dibuixada, per veure com queda abans de començar.</span></p>
+  <nav class="langs" aria-label="Idioma · Language"><button type="button" data-lang="ca" lang="ca">CAT</button><button type="button" data-lang="es" lang="es">ESP</button><button type="button" data-lang="en" lang="en">ENG</button></nav>
+  <h1 data-i="titol">Àlbum per recordar</h1>
+  <p class="lead" data-i="lead"></p>
+  <div class="priv" data-i="priv"></div>
+  <p class="exemple"><button id="bExemple" type="button" data-i="bExemple"></button> <span data-i="exempleNota"></span></p>
 
   <div class="steps">
-    <div class="step"><h3><span class="n">1</span>Plantilla</h3>
-      <p>Un Word amb l'ordre de les fotos, els apartats i els peus. Descarrega l'exemple, omple'l i puja'l.</p>
-      <button id="bModel" type="button">Descarrega la plantilla</button>
-      <label class="btn">Puja la plantilla (.docx)<input id="iDocx" type="file" accept=".docx"></label>
-      <div class="st" id="sDocx">Encara no hi ha plantilla</div>
+    <div class="step"><h3><span class="n">1</span><span data-i="pas1"></span></h3>
+      <p data-i="pas1Text"></p>
+      <button id="bModel" type="button" data-i="bModel"></button>
+      <label class="btn"><span data-i="iDocx"></span><input id="iDocx" type="file" accept=".docx"></label>
+      <div class="st" id="sDocx"></div>
     </div>
-    <div class="step"><h3><span class="n">2</span>Fotos</h3>
-      <p>Que el nom de cada fitxer comenci pel número de la plantilla: «1.- Avi.jpg», «12 Laia.jpg»…</p>
-      <label class="btn pri">Puja les fotos<input id="iFotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-      <div class="st" id="sFotos">Encara no hi ha fotos</div>
+    <div class="step"><h3><span class="n">2</span><span data-i="pas2"></span></h3>
+      <p data-i="pas2Text"></p>
+      <label class="btn pri"><span data-i="iFotos"></span><input id="iFotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <div class="st" id="sFotos"></div>
     </div>
-    <div class="step"><h3><span class="n">3</span>Format</h3>
-      <select id="selFmt" aria-label="Format del llibre">
-        <option value="apaisat">Apaïsat 24 × 21 cm</option>
-        <option value="quadrat">Quadrat 21 × 21 cm</option>
-        <option value="a4">A4 apaïsat 29,7 × 21 cm</option>
+    <div class="step"><h3><span class="n">3</span><span data-i="pas3"></span></h3>
+      <select id="selFmt" data-ia="selFmt">
+        <option value="apaisat" data-i="fmtApaisat"></option>
+        <option value="quadrat" data-i="fmtQuadrat"></option>
+        <option value="a4" data-i="fmtA4"></option>
       </select>
-      <label class="chk"><input id="cMult" type="checkbox" checked> Completar amb pàgines blanques fins a un múltiple de 4</label>
-      <p class="note">Marge de 22 mm al costat del llom, perquè res no quedi amagat en enquadernar.</p>
+      <label class="chk"><input id="cMult" type="checkbox" checked> <span data-i="cMult"></span></label>
+      <p class="note" data-i="llom"></p>
     </div>
     <div class="step"><h3><span class="n">4</span>PDF</h3>
-      <p>Per enviar a la impremta: l'interior i la coberta, separats.</p>
-      <button class="pri" id="bPdf" type="button" disabled>PDF de l'interior</button>
-      <button id="bCob" type="button" disabled>PDF de la coberta</button>
-      <button id="bDesa" type="button" disabled>Desa la plantilla amb els canvis</button>
+      <p data-i="pas4Text"></p>
+      <button class="pri" id="bPdf" type="button" disabled data-i="bPdf"></button>
+      <button id="bCob" type="button" disabled data-i="bCob"></button>
+      <button id="bDesa" type="button" disabled data-i="bDesa"></button>
       <div class="prog" hidden id="prog"><i></i></div>
       <div class="msg" id="msg" role="status"></div>
     </div>
   </div>
 </div></header>
 
-<section class="desk" aria-label="Previsualització">
-  <div class="bar"><div class="info" id="pInfo">Previsualització</div>
-    <div class="nav"><button id="bAnt" type="button" aria-label="Doble pàgina anterior">←</button><span id="pNum" class="info"></span><button id="bSeg" type="button" aria-label="Doble pàgina següent">→</button></div></div>
-  <div id="view"><div class="empty">Puja la plantilla i les fotos i aquí veuràs l'àlbum obert, doble pàgina a doble pàgina. Sense plantilla també funciona: posarà totes les fotos per ordre de número.</div></div>
+<section class="desk" data-ia="previsualitzacio">
+  <div class="bar"><div class="info" id="pInfo" data-i="previsualitzacio"></div>
+    <div class="nav"><button id="bAnt" type="button" data-ia="bAnt">←</button><span id="pNum" class="info"></span><button id="bSeg" type="button" data-ia="bSeg">→</button></div></div>
+  <div id="view"><div class="empty" data-i="buit"></div></div>
   <div class="warns" id="warns"></div>
 </section>
 
 <section class="band"><div class="wrap ed">
-  <div><h2>Portada i textos</h2>
+  <div><h2 data-i="hTextos"></h2>
     <div class="conf">
-      <label>Títol de la primera pàgina i de la coberta<input type="text" id="cTitol"></label>
-      <label>Subtítol<input type="text" id="cSubtitol"></label>
-      <label>Dedicatòria<textarea id="cDedicatoria"></textarea></label>
-      <label>Text de la contracoberta<textarea id="cTextContra"></textarea></label>
-      <label>Foto de la coberta (número o nom del fitxer)<input type="text" id="cPortada"></label>
-      <label>Foto de la contracoberta<input type="text" id="cContraportada"></label>
+      <label><span data-i="lTitol"></span><input type="text" id="cTitol"></label>
+      <label><span data-i="lSubtitol"></span><input type="text" id="cSubtitol"></label>
+      <label><span data-i="lDedicatoria"></span><textarea id="cDedicatoria"></textarea></label>
+      <label><span data-i="lTextContra"></span><textarea id="cTextContra"></textarea></label>
+      <label><span data-i="lPortada"></span><input type="text" id="cPortada"></label>
+      <label><span data-i="lContraportada"></span><input type="text" id="cContraportada"></label>
     </div>
   </div>
-  <div><h2>Ordre i peus de foto</h2>
-    <p class="note">Escriu qui hi surt d'esquerra a dreta. Al parentiu, parla-li directament: «la teva filla», «el teu nét, fill de la Laia i el Jordi».</p>
+  <div><h2 data-i="hOrdre"></h2>
+    <p class="note" data-i="ordreNota"></p>
     <div id="ed" class="ed"></div>
-    <p><button id="bGrup" type="button">Afegeix un apartat</button></p>
-    <h3>Fotos que no surten a l'àlbum</h3>
-    <div class="pool" id="pool"><span class="note">Cap.</span></div>
+    <p><button id="bGrup" type="button" data-i="bGrup"></button></p>
+    <h3 data-i="hPool"></h3>
+    <div class="pool" id="pool"></div>
   </div>
 </div></section>
 
@@ -161,6 +164,94 @@ const W_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 let meter=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* ---------- idiomes: català, castellà, anglès ---------- */
+const TXT={
+ca:{titol:"Àlbum per recordar",
+  lead:"Fes un àlbum de fotos per imprimir amb una foto per pàgina i, a sota, qui hi surt i quin parentiu té, en lletra ben grossa. Va bé per a persones grans o amb problemes de memòria, com l'Alzheimer.",
+  priv:"Les fotos no surten del teu ordinador: tot es fa dins del navegador.",
+  bExemple:"Mira un exemple",exempleNota:"Un àlbum d'una família inventada i dibuixada, per veure com queda abans de començar.",
+  pas1:"Plantilla",pas1Text:"Un Word amb l'ordre de les fotos, els apartats i els peus. Descarrega l'exemple, omple'l i puja'l.",
+  bModel:"Descarrega la plantilla",iDocx:"Puja la plantilla (.docx)",
+  pas2:"Fotos",pas2Text:"Que el nom de cada fitxer comenci pel número de la plantilla: «1.- Avi.jpg», «12 Laia.jpg»…",iFotos:"Puja les fotos",
+  pas3:"Format",selFmt:"Format del llibre",fmtApaisat:"Apaïsat 24 × 21 cm",fmtQuadrat:"Quadrat 21 × 21 cm",fmtA4:"A4 apaïsat 29,7 × 21 cm",
+  cMult:"Completar amb pàgines blanques fins a un múltiple de 4",llom:"Marge de 22 mm al costat del llom, perquè res no quedi amagat en enquadernar.",
+  pas4Text:"Per enviar a la impremta: l'interior i la coberta, separats.",bPdf:"PDF de l'interior",bCob:"PDF de la coberta",bDesa:"Desa la plantilla amb els canvis",
+  previsualitzacio:"Previsualització",bAnt:"Doble pàgina anterior",bSeg:"Doble pàgina següent",
+  buit:"Puja la plantilla i les fotos i aquí veuràs l'àlbum obert, doble pàgina a doble pàgina. Sense plantilla també funciona: posarà totes les fotos per ordre de número.",
+  hTextos:"Portada i textos",lTitol:"Títol de la primera pàgina i de la coberta",lSubtitol:"Subtítol",lDedicatoria:"Dedicatòria",lTextContra:"Text de la contracoberta",
+  lPortada:"Foto de la coberta (número o nom del fitxer)",lContraportada:"Foto de la contracoberta",
+  hOrdre:"Ordre i peus de foto",ordreNota:"Escriu qui hi surt d'esquerra a dreta. Al parentiu, parla-li directament: «la teva filla», «el teu nét, fill de la Laia i el Jordi».",
+  bGrup:"Afegeix un apartat",hPool:"Fotos que no surten a l'àlbum",cap:"Cap.",
+  sDocxNo:"Encara no hi ha plantilla",sDocxOk:(f,n,g)=>f+": "+n+" fotos en "+g+" apartats",sDocxErr:"No s'ha pogut llegir: ha de ser un Word .docx (no .doc).",sDocxEx:(n,g)=>"Exemple: "+n+" fotos en "+g+" apartats",
+  sFotosNo:"Encara no hi ha fotos",sFotosOk:n=>n+" fotos carregades",errFoto:f=>"No s'ha pogut llegir «"+f+"».",
+  carregantEx:"Carregant l'exemple…",exempleFet:"Això és un exemple. Per fer el vostre àlbum, pugeu la vostra plantilla i les vostres fotos.",errExemple:"No s'ha pogut carregar l'exemple. Obre l'aplicació des de la web.",
+  coberta:"Coberta",cobertaInfo:"Contracoberta (esquerra) i coberta (dreta), amb 3 mm de marge de tall",pag:(p,n)=>"Pàg. "+p+" de "+n,pagInfo:n=>n+" pàgines · fletxes del teclat per passar pàgina",
+  falta:(r,p)=>"Falta la foto «"+r+"» («"+(p||"sense peu")+"»): no surt a l'àlbum.",petita:(r,w,h,a,b)=>"La foto «"+r+"» té poca resolució ("+w+"×"+h+" px): sortirà més petita, a "+a+"×"+b+" cm.",faltaTitol:"Falta el títol de la primera pàgina (a «Portada i textos»).",
+  apPh:"Títol de l'apartat (opcional)",apEsborra:"Esborra l'apartat",quiPh:"Qui hi surt",parentiuPh:"Parentiu",puja:"Puja",baixa:"Baixa",treu:"Treu de l'àlbum",manca:"falta",segur:"Segur?",apNou:"Apartat nou",
+  fentPdf:"Fent el PDF…",fentCob:"Fent la coberta…",errPdf:m=>"Error en fer el PDF: "+m,errCob:m=>"Error en fer la coberta: "+m,
+  desat:f=>"Desat: "+f,noDesat:"No s'ha desat.",errDesa:c=>"No s'ha pogut desar ("+c+").",noVisor:"Aquest visor no deixa desar fitxers: obre la pàgina directament.",
+  fInterior:(W,H,n)=>"Àlbum - interior ("+W+"x"+H+" mm, "+n+" pàgines).pdf",fCoberta:"Àlbum - coberta i contracoberta (amb 3 mm de sang).pdf",fPlantilla:"Plantilla àlbum.docx",fRevisada:"Plantilla àlbum (revisada).docx",
+  tpl:{instr:"Instruccions: ",a:"Canvieu només el que està ",blau:"en blau",b:"; el que està en negre, deixeu-lo tal com està. A «Portada» i «Contraportada» hi va el número d’una foto. A cada taula, una fila per foto: el número amb què comença el nom del fitxer, qui hi surt d’esquerra a dreta i el parentiu. Per afegir fotos, afegiu files a la taula; per afegir un apartat, copieu una línia «Apartat:» amb la seva taula. Quan acabeu, deseu-lo com a document de Word (.docx).",
+    camps:["Títol","Subtítol","Dedicatòria","Portada","Contraportada","Text contraportada"],apartat:"Apartat",cap:["Foto","Qui hi surt (d’esquerra a dreta)","Parentiu"]}},
+es:{titol:"Álbum para recordar",
+  lead:"Haz un álbum de fotos para imprimir con una foto por página y, debajo, quién sale y qué parentesco tiene, en letra bien grande. Va bien para personas mayores o con problemas de memoria, como el Alzheimer.",
+  priv:"Las fotos no salen de tu ordenador: todo se hace dentro del navegador.",
+  bExemple:"Mira un ejemplo",exempleNota:"Un álbum de una familia inventada y dibujada, para ver cómo queda antes de empezar.",
+  pas1:"Plantilla",pas1Text:"Un Word con el orden de las fotos, los apartados y los pies. Descarga el ejemplo, rellénalo y súbelo.",
+  bModel:"Descarga la plantilla",iDocx:"Sube la plantilla (.docx)",
+  pas2:"Fotos",pas2Text:"Que el nombre de cada archivo empiece por el número de la plantilla: «1.- Abuelo.jpg», «12 Lucía.jpg»…",iFotos:"Sube las fotos",
+  pas3:"Formato",selFmt:"Formato del libro",fmtApaisat:"Apaisado 24 × 21 cm",fmtQuadrat:"Cuadrado 21 × 21 cm",fmtA4:"A4 apaisado 29,7 × 21 cm",
+  cMult:"Completar con páginas en blanco hasta un múltiplo de 4",llom:"Margen de 22 mm junto al lomo, para que nada quede escondido al encuadernar.",
+  pas4Text:"Para enviar a la imprenta: el interior y la portada, por separado.",bPdf:"PDF del interior",bCob:"PDF de la portada",bDesa:"Guarda la plantilla con los cambios",
+  previsualitzacio:"Vista previa",bAnt:"Doble página anterior",bSeg:"Doble página siguiente",
+  buit:"Sube la plantilla y las fotos y aquí verás el álbum abierto, doble página a doble página. Sin plantilla también funciona: pondrá todas las fotos por orden de número.",
+  hTextos:"Portada y textos",lTitol:"Título de la primera página y de la portada",lSubtitol:"Subtítulo",lDedicatoria:"Dedicatoria",lTextContra:"Texto de la contraportada",
+  lPortada:"Foto de la portada (número o nombre del archivo)",lContraportada:"Foto de la contraportada",
+  hOrdre:"Orden y pies de foto",ordreNota:"Escribe quién sale de izquierda a derecha. En el parentesco, háblale directamente: «tu hija», «tu nieto, hijo de Lucía y Jorge».",
+  bGrup:"Añade un apartado",hPool:"Fotos que no salen en el álbum",cap:"Ninguna.",
+  sDocxNo:"Todavía no hay plantilla",sDocxOk:(f,n,g)=>f+": "+n+" fotos en "+g+" apartados",sDocxErr:"No se ha podido leer: tiene que ser un Word .docx (no .doc).",sDocxEx:(n,g)=>"Ejemplo: "+n+" fotos en "+g+" apartados",
+  sFotosNo:"Todavía no hay fotos",sFotosOk:n=>n+" fotos cargadas",errFoto:f=>"No se ha podido leer «"+f+"».",
+  carregantEx:"Cargando el ejemplo…",exempleFet:"Esto es un ejemplo. Para hacer vuestro álbum, subid vuestra plantilla y vuestras fotos.",errExemple:"No se ha podido cargar el ejemplo. Abre la aplicación desde la web.",
+  coberta:"Portada",cobertaInfo:"Contraportada (izquierda) y portada (derecha), con 3 mm de margen de corte",pag:(p,n)=>"Pág. "+p+" de "+n,pagInfo:n=>n+" páginas · flechas del teclado para pasar página",
+  falta:(r,p)=>"Falta la foto «"+r+"» («"+(p||"sin pie")+"»): no sale en el álbum.",petita:(r,w,h,a,b)=>"La foto «"+r+"» tiene poca resolución ("+w+"×"+h+" px): saldrá más pequeña, a "+a+"×"+b+" cm.",faltaTitol:"Falta el título de la primera página (en «Portada y textos»).",
+  apPh:"Título del apartado (opcional)",apEsborra:"Borra el apartado",quiPh:"Quién sale",parentiuPh:"Parentesco",puja:"Sube",baixa:"Baja",treu:"Quita del álbum",manca:"falta",segur:"¿Seguro?",apNou:"Apartado nuevo",
+  fentPdf:"Haciendo el PDF…",fentCob:"Haciendo la portada…",errPdf:m=>"Error al hacer el PDF: "+m,errCob:m=>"Error al hacer la portada: "+m,
+  desat:f=>"Guardado: "+f,noDesat:"No se ha guardado.",errDesa:c=>"No se ha podido guardar ("+c+").",noVisor:"Este visor no deja guardar archivos: abre la página directamente.",
+  fInterior:(W,H,n)=>"Álbum - interior ("+W+"x"+H+" mm, "+n+" páginas).pdf",fCoberta:"Álbum - portada y contraportada (con 3 mm de sangrado).pdf",fPlantilla:"Plantilla álbum.docx",fRevisada:"Plantilla álbum (revisada).docx",
+  tpl:{instr:"Instrucciones: ",a:"Cambiad solo lo que está ",blau:"en azul",b:"; lo que está en negro, dejadlo tal como está. En «Portada» y «Contraportada» va el número de una foto. En cada tabla, una fila por foto: el número con el que empieza el nombre del archivo, quién sale de izquierda a derecha y el parentesco. Para añadir fotos, añadid filas a la tabla; para añadir un apartado, copiad una línea «Apartado:» con su tabla. Cuando acabéis, guardadlo como documento de Word (.docx).",
+    camps:["Título","Subtítulo","Dedicatoria","Portada","Contraportada","Texto contraportada"],apartat:"Apartado",cap:["Foto","Quién sale (de izquierda a derecha)","Parentesco"]}},
+en:{titol:"Album to remember",
+  lead:"Make a photo album to print, with one photo per page and, underneath, who is in it and how they are related, in nice big letters. Good for older people or people with memory problems, such as Alzheimer's.",
+  priv:"Your photos never leave your computer: everything happens inside the browser.",
+  bExemple:"See an example",exempleNota:"An album of a made-up, illustrated family, to see how it looks before you start.",
+  pas1:"Template",pas1Text:"A Word file with the order of the photos, the sections and the captions. Download the example, fill it in and upload it.",
+  bModel:"Download the template",iDocx:"Upload the template (.docx)",
+  pas2:"Photos",pas2Text:"Each file name must start with its number in the template: “1.- Grandpa.jpg”, “12 Lucy.jpg”…",iFotos:"Upload the photos",
+  pas3:"Format",selFmt:"Book format",fmtApaisat:"Landscape 24 × 21 cm",fmtQuadrat:"Square 21 × 21 cm",fmtA4:"A4 landscape 29.7 × 21 cm",
+  cMult:"Add blank pages up to a multiple of 4",llom:"22 mm margin on the spine side, so nothing gets lost in the binding.",
+  pas4Text:"To send to the printer: the inside pages and the cover, separately.",bPdf:"Inside pages PDF",bCob:"Cover PDF",bDesa:"Save the template with your changes",
+  previsualitzacio:"Preview",bAnt:"Previous spread",bSeg:"Next spread",
+  buit:"Upload the template and the photos and you will see the open album here, spread by spread. It also works without a template: it will place all the photos in number order.",
+  hTextos:"Cover and texts",lTitol:"Title of the first page and the cover",lSubtitol:"Subtitle",lDedicatoria:"Dedication",lTextContra:"Back cover text",
+  lPortada:"Cover photo (number or file name)",lContraportada:"Back cover photo",
+  hOrdre:"Order and captions",ordreNota:"Write who is in the photo from left to right. For the relationship, speak to them directly: “your daughter”, “your grandson, Lucy and George's son”.",
+  bGrup:"Add a section",hPool:"Photos not in the album",cap:"None.",
+  sDocxNo:"No template yet",sDocxOk:(f,n,g)=>f+": "+n+" photos in "+g+" sections",sDocxErr:"Could not read it: it must be a Word .docx file (not .doc).",sDocxEx:(n,g)=>"Example: "+n+" photos in "+g+" sections",
+  sFotosNo:"No photos yet",sFotosOk:n=>n+" photos loaded",errFoto:f=>"Could not read “"+f+"”.",
+  carregantEx:"Loading the example…",exempleFet:"This is an example. To make your own album, upload your template and your photos.",errExemple:"Could not load the example. Open the app from the website.",
+  coberta:"Cover",cobertaInfo:"Back cover (left) and front cover (right), with 3 mm bleed",pag:(p,n)=>"Page "+p+" of "+n,pagInfo:n=>n+" pages · use the arrow keys to turn the page",
+  falta:(r,p)=>"Photo “"+r+"” (“"+(p||"no caption")+"”) is missing: it is left out of the album.",petita:(r,w,h,a,b)=>"Photo “"+r+"” has a low resolution ("+w+"×"+h+" px): it will be printed smaller, at "+a+"×"+b+" cm.",faltaTitol:"The first page has no title (see “Cover and texts”).",
+  apPh:"Section title (optional)",apEsborra:"Delete the section",quiPh:"Who is in it",parentiuPh:"Relationship",puja:"Move up",baixa:"Move down",treu:"Remove from the album",manca:"missing",segur:"Sure?",apNou:"New section",
+  fentPdf:"Making the PDF…",fentCob:"Making the cover…",errPdf:m=>"Error making the PDF: "+m,errCob:m=>"Error making the cover: "+m,
+  desat:f=>"Saved: "+f,noDesat:"Not saved.",errDesa:c=>"Could not save ("+c+").",noVisor:"This viewer cannot save files: open the page directly.",
+  fInterior:(W,H,n)=>"Album - inside pages ("+W+"x"+H+" mm, "+n+" pages).pdf",fCoberta:"Album - front and back cover (3 mm bleed).pdf",fPlantilla:"Album template.docx",fRevisada:"Album template (revised).docx",
+  tpl:{instr:"Instructions: ",a:"Only change what is ",blau:"in blue",b:"; leave what is in black as it is. “Cover” and “Back cover” take the number of a photo. In each table, one row per photo: the number the file name starts with, who is in it from left to right, and the relationship. To add photos, add rows to the table; to add a section, copy a “Section:” line together with its table. When you finish, save it as a Word document (.docx).",
+    camps:["Title","Subtitle","Dedication","Cover","Back cover","Back cover text"],apartat:"Section",cap:["Photo","Who is in it (left to right)","Relationship"]}}};
+let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(TXT[q])return q;try{const g=localStorage.getItem('album-lang');if(TXT[g])return g}catch(e){}
+  for(const l of navigator.languages||[navigator.language||'']){const b=String(l).slice(0,2).toLowerCase();if(TXT[b])return b}return 'ca'})();
+const t=(k,...a)=>{const v=TXT[LANG][k]??TXT.ca[k];return typeof v==='function'?v(...a):v};
+const ST={};const st=(id,k,a=[],ok=false)=>{ST[id]={k,a,ok};$(id).textContent=t(k,...a);$(id).classList.toggle('ok',ok)};
+
 /* ---------- fotos ---------- */
 const clau=nom=>{const m=nom.match(/^\s*(\d+)/);return m?String(+m[1]):nom.toLowerCase().trim()};
 function foto(ref){if(!ref)return null;ref=String(ref).trim();if(/^\d+$/.test(ref))return S.fotos.get(String(+ref))||null;
@@ -168,16 +259,19 @@ function foto(ref){if(!ref)return null;ref=String(ref).trim();if(/^\d+$/.test(re
 async function afegeixFotos(files){
   for(const file of files){if(!/^image\/(jpeg|png|webp)$/.test(file.type))continue;
     try{const bm=await createImageBitmap(file);const f={name:file.name,file,url:URL.createObjectURL(file),w:bm.width,h:bm.height,key:clau(file.name)};bm.close();
-      const old=S.fotos.get(f.key);if(old)URL.revokeObjectURL(old.url);S.fotos.set(f.key,f)}catch(e){avis('No s\'ha pogut llegir «'+file.name+'».')}}
+      const old=S.fotos.get(f.key);if(old)URL.revokeObjectURL(old.url);S.fotos.set(f.key,f)}catch(e){avis(t('errFoto',file.name))}}
   if(!S.grups.length&&!S.teDocx){S.grups=[{titol:'',fotos:[...S.fotos.values()].sort(ordre).map(f=>({ref:f.key,peu:'',sub:''}))}]}
-  $('sFotos').textContent=S.fotos.size+' fotos carregades';$('sFotos').classList.add('ok');tot()}
+  st('sFotos','sFotosOk',[S.fotos.size],true);tot()}
 const ordre=(a,b)=>{const na=+a.key,nb=+b.key;if(!isNaN(na)&&!isNaN(nb))return na-nb;return a.name.localeCompare(b.name)};
 
 /* ---------- plantilla Word ---------- */
 const CLAUS={'títol':'titol','titol':'titol','subtítol':'subtitol','subtitol':'subtitol','dedicatòria':'dedicatoria','dedicatoria':'dedicatoria',
-  'portada':'portada','coberta':'portada','contraportada':'contraportada','contracoberta':'contraportada','text contraportada':'textContra','text contracoberta':'textContra','nota':'_','instruccions':'_'};
+  'portada':'portada','coberta':'portada','contraportada':'contraportada','contracoberta':'contraportada','text contraportada':'textContra','text contracoberta':'textContra','nota':'_','instruccions':'_',
+  'título':'titol','subtítulo':'subtitol','texto contraportada':'textContra','instrucciones':'_',
+  'title':'titol','subtitle':'subtitol','dedication':'dedicatoria','cover':'portada','front cover':'portada','back cover':'contraportada','back cover text':'textContra','note':'_','instructions':'_'};
+const APARTAT=['apartat','apartado','section'];
 const esRef=t=>/^\d+$/.test(t)||/\.(jpe?g|png|webp)$/i.test(t);
-const majuscules=t=>t===t.toUpperCase()&&/[A-ZÀ-Ý]/.test(t)?t.toLowerCase().replace(/(^|[\s\-–(])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ I /g,' i '):t;
+const majuscules=t=>t===t.toUpperCase()&&/[A-ZÀ-Ý]/.test(t)?t.toLowerCase().replace(/(^|[\s\-–(])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (I|Y|And) /g,m=>m.toLowerCase()):t;
 function textDe(n){let s='';for(const e of n.getElementsByTagNameNS(W_NS,'*')){if(e.localName==='t')s+=e.textContent;else if(e.localName==='tab')s+=' ';else if(e.localName==='br'||e.localName==='cr')s+='\n'}return s}
 async function llegeixDocx(file){
   const zip=await JSZip.loadAsync(file);const part=zip.file('word/document.xml');if(!part)throw new Error('no és un .docx');
@@ -186,11 +280,11 @@ async function llegeixDocx(file){
   const nouGrup=t=>{g={titol:t,fotos:[]};grups.push(g)};
   const posa=(ref,peu,sub)=>{if(!g)nouGrup('');g.fotos.push({ref:String(ref).trim(),peu:majuscules((peu||'').trim()),sub:(sub||'').trim()})};
   /* plantilla nova: els apartats porten «Apartat:»; una línia sola continua la dedicatòria o el text de contracoberta */
-  const ambApartat=[...body.getElementsByTagNameNS(W_NS,'p')].some(p=>/^\s*apartat\s*:/i.test(textDe(p)));
+  const ambApartat=[...body.getElementsByTagNameNS(W_NS,'p')].some(p=>/^\s*(apartat|apartado|section)\s*:/i.test(textDe(p)));
   for(const ch of body.children){
     if(ch.localName==='p'){const t=textDe(ch).trim();if(!t)continue;
       const m=t.match(/^([^:\n]{2,24}):\s*([\s\S]*)$/);const nom=m&&m[1].toLowerCase().trim();
-      if(nom==='apartat'){nouGrup(majuscules(m[2].trim()));ultim=null;continue}
+      if(APARTAT.includes(nom)){nouGrup(majuscules(m[2].trim()));ultim=null;continue}
       const k=m&&CLAUS[nom];
       if(k){if(k!=='_')conf[k]=m[2].trim();ultim=k;continue}
       const f=t.match(/^(\d+)\s*[.\-–)]+\s*([\s\S]+)$/);if(f){posa(f[1],f[2],'');ultim=null;continue}
@@ -210,11 +304,12 @@ const wpr=(runs,after=80)=>`<w:p><w:pPr><w:spacing w:after="${after}"/></w:pPr>$
 const wp=(t,o={})=>wpr(wr(t,o),o.after??80);
 const COLS=[1300,4300,3700];
 const wc=(t,i,o)=>`<w:tc><w:tcPr><w:tcW w:w="${COLS[i]}" w:type="dxa"/></w:tcPr>${wp(t,{...o,after:0,sz:12})}</w:tc>`;
-const wt=rows=>`<w:tbl><w:tblPr><w:tblW w:w="${COLS.reduce((a,b)=>a+b)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${COLS.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid><w:tr>${wc('Foto',0,{b:1})}${wc('Qui hi surt (d’esquerra a dreta)',1,{b:1})}${wc('Parentiu',2,{b:1})}</w:tr>${rows.map(r=>`<w:tr>${wc(r.ref,0,{blau:1})}${wc(r.peu,1,{blau:1})}${wc(r.sub,2,{blau:1})}</w:tr>`).join('')}</w:tbl>`;
+const wt=rows=>`<w:tbl><w:tblPr><w:tblW w:w="${COLS.reduce((a,b)=>a+b)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${COLS.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid><w:tr>${t('tpl').cap.map((c,i)=>wc(c,i,{b:1})).join('')}</w:tr>${rows.map(r=>`<w:tr>${wc(r.ref,0,{blau:1})}${wc(r.peu,1,{blau:1})}${wc(r.sub,2,{blau:1})}</w:tr>`).join('')}</w:tbl>`;
 async function fesDocx(conf,grups){
-  let b=wpr(wr('Instruccions: ',{b:1,i:1,sz:10})+wr('Canvieu només el que està ',{i:1,sz:10})+wr('en blau',{i:1,b:1,sz:10,blau:1})+wr('; el que està en negre, deixeu-lo tal com està. A «Portada» i «Contraportada» hi va el número d’una foto. A cada taula, una fila per foto: el número amb què comença el nom del fitxer, qui hi surt d’esquerra a dreta i el parentiu. Per afegir fotos, afegiu files a la taula; per afegir un apartat, copieu una línia «Apartat:» amb la seva taula. Quan acabeu, deseu-lo com a document de Word (.docx).',{i:1,sz:10}),240);
-  b+=[['Títol',conf.titol],['Subtítol',conf.subtitol],['Dedicatòria',conf.dedicatoria],['Portada',conf.portada],['Contraportada',conf.contraportada],['Text contraportada',conf.textContra]].map(([k,v])=>wpr(wr(k+': ')+wr(v||'',{blau:1}))).join('');
-  for(const g of grups){b+=wpr(wr('Apartat: ',{b:1,sz:16})+wr(g.titol||'',{b:1,sz:16,blau:1}),120)+wt(g.fotos)+wp('',{after:120})}
+  const T=t('tpl');
+  let b=wpr(wr(T.instr,{b:1,i:1,sz:10})+wr(T.a,{i:1,sz:10})+wr(T.blau,{i:1,b:1,sz:10,blau:1})+wr(T.b,{i:1,sz:10}),240);
+  b+=[conf.titol,conf.subtitol,conf.dedicatoria,conf.portada,conf.contraportada,conf.textContra].map((v,i)=>wpr(wr(T.camps[i]+': ')+wr(v||'',{blau:1}))).join('');
+  for(const g of grups){b+=wpr(wr(T.apartat+': ',{b:1,sz:16})+wr(g.titol||'',{b:1,sz:16,blau:1}),120)+wt(g.fotos)+wp('',{after:120})}
   b+='<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>';
   const z=new JSZip();
   z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
@@ -222,19 +317,26 @@ async function fesDocx(conf,grups){
   z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W_NS}"><w:body>${b}</w:body></w:document>`);
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 /* l'exemple de la plantilla és el mateix que el de «Mira un exemple» (fotos dibuixades a exemple/) */
-const MODEL={conf:{titol:'Maria,',subtitol:'aquesta és la teva família',dedicatoria:'Amb tot l’amor dels teus fills, néts i besnéts.\nNadal 2026',portada:'6',contraportada:'7',textContra:'Tota la família, junta'},
-  grups:[{titol:'Tu i el Pere',fotos:[{ref:'6',peu:'Tu i el Pere',sub:'el teu marit'},{ref:'2',peu:'Ets tu, la Maria',sub:''},{ref:'1',peu:'El Pere',sub:'el teu marit'}]},
-         {titol:'La teva família',fotos:[{ref:'3',peu:'La Laia',sub:'la teva filla'},{ref:'4',peu:'El Jordi',sub:'el teu gendre, el marit de la Laia'},{ref:'5',peu:'L’Arnau',sub:'el teu nét, fill de la Laia i el Jordi'}]},
-         {titol:'Tots junts',fotos:[{ref:'7',peu:'La Laia, tu, el Pere, el Jordi i l’Arnau',sub:'tota la família'}]}]};
-const EXEMPLE={1:'1.- Pere.jpg',2:'2.- Maria.jpg',3:'3.- Laia.jpg',4:'4.- Jordi.jpg',5:'5.- Arnau.jpg',6:'6.- Pere i Maria.jpg',7:'7.- Tots junts.jpg'};
-async function carregaExemple(){$('msg').textContent='Carregant l’exemple…';
-  try{const files=await Promise.all(Object.entries(EXEMPLE).map(async([n,nom])=>{const r=await fetch('exemple/'+n+'.jpg');if(!r.ok)throw new Error(r.status);return new File([await r.blob()],nom,{type:'image/jpeg'})}));
+const fesModel=(c,g)=>({conf:{titol:c[0],subtitol:c[1],dedicatoria:c[2],portada:'6',contraportada:'7',textContra:c[3]},
+  grups:[{titol:g[0],fotos:[{ref:'6',peu:g[1],sub:g[2]},{ref:'2',peu:g[3],sub:''},{ref:'1',peu:g[4],sub:g[2]}]},
+         {titol:g[5],fotos:[{ref:'3',peu:g[6],sub:g[7]},{ref:'4',peu:g[8],sub:g[9]},{ref:'5',peu:g[10],sub:g[11]}]},
+         {titol:g[12],fotos:[{ref:'7',peu:g[13],sub:g[14]}]}]});
+const MODELS={
+  ca:fesModel(['Maria,','aquesta és la teva família','Amb tot l’amor dels teus fills, néts i besnéts.\nNadal 2026','Tota la família, junta'],
+    ['Tu i el Pere','Tu i el Pere','el teu marit','Ets tu, la Maria','El Pere','La teva família','La Laia','la teva filla','El Jordi','el teu gendre, el marit de la Laia','L’Arnau','el teu nét, fill de la Laia i el Jordi','Tots junts','La Laia, tu, el Pere, el Jordi i l’Arnau','tota la família']),
+  es:fesModel(['María,','esta es tu familia','Con todo el cariño de tus hijos, nietos y bisnietos.\nNavidad 2026','Toda la familia, junta'],
+    ['Tú y Pedro','Tú y Pedro','tu marido','Eres tú, María','Pedro','Tu familia','Lucía','tu hija','Jorge','tu yerno, el marido de Lucía','Pablo','tu nieto, hijo de Lucía y Jorge','Todos juntos','Lucía, tú, Pedro, Jorge y Pablo','toda la familia']),
+  en:fesModel(['Mary,','this is your family','With all the love of your children, grandchildren and great-grandchildren.\nChristmas 2026','The whole family, together'],
+    ['You and Peter','You and Peter','your husband','This is you, Mary','Peter','Your family','Lucy','your daughter','George','your son-in-law, Lucy’s husband','Sam','your grandson, Lucy and George’s son','All together','Lucy, you, Peter, George and Sam','the whole family'])};
+const model=()=>MODELS[LANG];
+async function carregaExemple(){$('msg').textContent=t('carregantEx');const MODEL=model(),noms=MODEL.grups.flatMap(g=>g.fotos).reduce((o,f)=>(o[f.ref]=f.ref+'.- '+f.peu.replace(/[’',]/g,'')+'.jpg',o),{});
+  try{const files=await Promise.all(Object.entries(noms).map(async([n,nom])=>{const r=await fetch('exemple/'+n+'.jpg');if(!r.ok)throw new Error(r.status);return new File([await r.blob()],nom,{type:'image/jpeg'})}));
     for(const f of S.fotos.values())URL.revokeObjectURL(f.url);S.fotos.clear();
     S.teDocx=true;S.grups=structuredClone(MODEL.grups);Object.assign(S.conf,structuredClone(MODEL.conf));confUI();S.vista=0;
-    $('sDocx').textContent='Exemple: '+files.length+' fotos en '+S.grups.length+' apartats';$('sDocx').classList.add('ok');
-    await afegeixFotos(files);$('msg').textContent='Això és un exemple. Per fer el vostre àlbum, pugeu la vostra plantilla i les vostres fotos.';
+    S.exemple=true;st('sDocx','sDocxEx',[files.length,S.grups.length],true);
+    await afegeixFotos(files);$('msg').textContent=t('exempleFet');
     document.querySelector('.desk').scrollIntoView({behavior:'smooth'})}
-  catch(e){$('msg').textContent='No s’ha pogut carregar l’exemple. Obre l’aplicació des de la web.'}}
+  catch(e){$('msg').textContent=t('errExemple')}}
 
 /* ---------- maquetació (en mm; la fan servir la previsualització i el PDF) ---------- */
 const F=()=>FMT[$('selFmt').value];
@@ -284,21 +386,21 @@ let P=[];
 function vista(){const v=$('view');if(!S.fotos.size){return}
   const{W,H}=F(),nV=Math.ceil((P.length+1)/2)+1;S.vista=Math.max(0,Math.min(S.vista,nV-1));
   const k=Math.min((Math.min(v.clientWidth,1240))/(2*W),3.2);v.innerHTML='';const sp=document.createElement('div');sp.className='spread';
-  if(S.vista===nV-1){const C=dissenyaCoberta();C.pages.forEach((E,j)=>sp.appendChild(pinta(E,C.CW,C.CH,Math.min(v.clientWidth,1240)/(2*C.CW))));$('pNum').textContent='Coberta';$('pInfo').textContent='Contracoberta (esquerra) i coberta (dreta), amb 3 mm de marge de tall'}
+  if(S.vista===nV-1){const C=dissenyaCoberta();C.pages.forEach((E,j)=>sp.appendChild(pinta(E,C.CW,C.CH,Math.min(v.clientWidth,1240)/(2*C.CW))));$('pNum').textContent=t('coberta');$('pInfo').textContent=t('cobertaInfo')}
   else{const a=S.vista*2-1,b=a+1;sp.appendChild(a>=0?pinta(dissenya(P[a],a),W,H,k):pinta([],W,H,k,'buit'));if(b<P.length)sp.appendChild(pinta(dissenya(P[b],b),W,H,k));
-    $('pNum').textContent='Pàg. '+(a<0?1:b<P.length?(a+1)+'–'+(b+1):a+1)+' de '+P.length;$('pInfo').textContent=P.length+' pàgines · fletxes del teclat per passar pàgina'}
+    $('pNum').textContent=t('pag',a<0?1:b<P.length?(a+1)+'–'+(b+1):a+1,P.length);$('pInfo').textContent=t('pagInfo',P.length)}
   v.appendChild(sp)}
 
 /* ---------- avisos, editor ---------- */
 function avisos(){const w=[],usats=new Set();
-  S.grups.forEach(g=>g.fotos.forEach(f=>{const ph=foto(f.ref);if(ph)usats.add(ph.key);else if(S.fotos.size)w.push('Falta la foto «'+f.ref+'» («'+(f.peu||'sense peu')+'»): no surt a l\'àlbum.')}));
-  P.forEach((pg,i)=>{if(pg.t==='foto'){const im=dissenya(pg,i).find(e=>e.k==='img');if(im&&im.petita)w.push('La foto «'+pg.f.ref+'» té poca resolució ('+im.ph.w+'×'+im.ph.h+' px): sortirà més petita, a '+Math.round(im.w/10)+'×'+Math.round(im.h/10)+' cm.')}});
-  if(S.fotos.size&&!S.conf.titol)w.push('Falta el títol de la primera pàgina (a «Portada i textos»).');
+  S.grups.forEach(g=>g.fotos.forEach(f=>{const ph=foto(f.ref);if(ph)usats.add(ph.key);else if(S.fotos.size)w.push(t('falta',f.ref,f.peu))}));
+  P.forEach((pg,i)=>{if(pg.t==='foto'){const im=dissenya(pg,i).find(e=>e.k==='img');if(im&&im.petita)w.push(t('petita',pg.f.ref,im.ph.w,im.ph.h,Math.round(im.w/10),Math.round(im.h/10)))}});
+  if(S.fotos.size&&!S.conf.titol)w.push(t('faltaTitol'));
   $('warns').innerHTML=w.map(x=>'<div class="warn">'+esc(x)+'</div>').join('');
   const lliures=[...S.fotos.values()].filter(f=>!usats.has(f.key)).sort(ordre);
-  $('pool').innerHTML=lliures.length?lliures.map(f=>`<button type="button" data-add="${esc(f.key)}"><img src="${f.url}" alt="">${esc(f.name)}</button>`).join(''):'<span class="note">Cap.</span>'}
-function editor(){$('ed').innerHTML=S.grups.map((g,gi)=>`<div class="grp"><div class="gh"><input type="text" data-g="${gi}" value="${esc(g.titol)}" placeholder="Títol de l'apartat (opcional)" aria-label="Títol de l'apartat"><button type="button" data-delg="${gi}" aria-label="Esborra l'apartat">✕</button></div>${
-  g.fotos.map((f,fi)=>{const ph=foto(f.ref);return `<div class="row">${ph?`<img src="${ph.url}" alt="">`:'<div class="miss">falta</div>'}<div class="ref">${esc(f.ref)}</div><input type="text" data-p="${gi}.${fi}" value="${esc(f.peu)}" placeholder="Qui hi surt" aria-label="Qui hi surt"><input class="tsub" type="text" data-s="${gi}.${fi}" value="${esc(f.sub)}" placeholder="Parentiu" aria-label="Parentiu"><div class="acts"><button type="button" data-mv="${gi}.${fi}.-1" aria-label="Puja">↑</button><button type="button" data-mv="${gi}.${fi}.1" aria-label="Baixa">↓</button><button type="button" data-del="${gi}.${fi}" aria-label="Treu de l'àlbum">✕</button></div></div>`}).join('')}</div>`).join('')}
+  $('pool').innerHTML=lliures.length?lliures.map(f=>`<button type="button" data-add="${esc(f.key)}"><img src="${f.url}" alt="">${esc(f.name)}</button>`).join(''):'<span class="note">'+esc(t('cap'))+'</span>'}
+function editor(){const q=k=>esc(t(k));$('ed').innerHTML=S.grups.map((g,gi)=>`<div class="grp"><div class="gh"><input type="text" data-g="${gi}" value="${esc(g.titol)}" placeholder="${q('apPh')}" aria-label="${q('apPh')}"><button type="button" data-delg="${gi}" aria-label="${q('apEsborra')}">✕</button></div>${
+  g.fotos.map((f,fi)=>{const ph=foto(f.ref);return `<div class="row">${ph?`<img src="${ph.url}" alt="">`:`<div class="miss">${q('manca')}</div>`}<div class="ref">${esc(f.ref)}</div><input type="text" data-p="${gi}.${fi}" value="${esc(f.peu)}" placeholder="${q('quiPh')}" aria-label="${q('quiPh')}"><input class="tsub" type="text" data-s="${gi}.${fi}" value="${esc(f.sub)}" placeholder="${q('parentiuPh')}" aria-label="${q('parentiuPh')}"><div class="acts"><button type="button" data-mv="${gi}.${fi}.-1" aria-label="${q('puja')}">↑</button><button type="button" data-mv="${gi}.${fi}.1" aria-label="${q('baixa')}">↓</button><button type="button" data-del="${gi}.${fi}" aria-label="${q('treu')}">✕</button></div></div>`}).join('')}</div>`).join('')}
 function confUI(){for(const k in S.conf){const n=$('c'+k[0].toUpperCase()+k.slice(1));if(n)n.value=S.conf[k]||''}}
 let tmr=0;
 function tot(rebuild=true){if(rebuild)editor();P=pagines();vista();avisos();const ok=S.fotos.size>0;['bPdf','bCob','bDesa'].forEach(b=>$(b).disabled=!ok)}
@@ -319,30 +421,30 @@ async function posa(doc,E){for(const e of E){
   else if(e.lines.length){doc.setFont('helvetica',e.bold?'bold':'normal');doc.setFontSize(e.pt);doc.setTextColor(...rgb(e.color));doc.text(e.lines,e.x,e.y,{align:'center',baseline:'top',lineHeightFactor:1.18})}}}
 const prog=(v)=>{$('prog').hidden=v==null;if(v!=null)$('prog').firstElementChild.style.width=Math.round(v*100)+'%'};
 async function desa(nom,blob){
-  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:nom,data:blob});return 'Desat: '+nom}}}
-  catch(e){if(e&&e.code==='declined')return 'No s\'ha desat.';if(e&&e.code&&e.code!=='unavailable')return 'No s\'ha pogut desar ('+e.code+').'}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove();return 'Desat: '+nom}catch(e){return 'Aquest visor no deixa desar fitxers: obre la pàgina directament a claude.ai.'}}
+  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:nom,data:blob});return t('desat',nom)}}}
+  catch(e){if(e&&e.code==='declined')return t('noDesat');if(e&&e.code&&e.code!=='unavailable')return t('errDesa',e.code)}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove();return t('desat',nom)}catch(e){return t('noVisor')}}
 let ocupat=false;
-async function pdfInterior(){if(ocupat)return;ocupat=true;$('msg').textContent='Fent el PDF…';
+async function pdfInterior(){if(ocupat)return;ocupat=true;$('msg').textContent=t('fentPdf');
   try{const{W,H}=F(),o=W>H?'landscape':'portrait',doc=new window.jspdf.jsPDF({unit:'mm',format:[W,H],orientation:o});
     for(let i=0;i<P.length;i++){if(i)doc.addPage([W,H],o);await posa(doc,dissenya(P[i],i));prog((i+1)/P.length)}
-    $('msg').textContent=await desa('Àlbum - interior ('+W+'x'+H+' mm, '+P.length+' pàgines).pdf',doc.output('blob'))}
-  catch(e){$('msg').textContent='Error en fer el PDF: '+e.message}finally{ocupat=false;prog(null)}}
-async function pdfCoberta(){if(ocupat)return;ocupat=true;$('msg').textContent='Fent la coberta…';
+    $('msg').textContent=await desa(t('fInterior',W,H,P.length),doc.output('blob'))}
+  catch(e){$('msg').textContent=t('errPdf',e.message)}finally{ocupat=false;prog(null)}}
+async function pdfCoberta(){if(ocupat)return;ocupat=true;$('msg').textContent=t('fentCob');
   try{const C=dissenyaCoberta(),o=C.CW>C.CH?'landscape':'portrait',doc=new window.jspdf.jsPDF({unit:'mm',format:[C.CW,C.CH],orientation:o});
     await posa(doc,C.pages[1]);doc.addPage([C.CW,C.CH],o);await posa(doc,C.pages[0]);
-    $('msg').textContent=await desa('Àlbum - coberta i contracoberta (amb 3 mm de sang).pdf',doc.output('blob'))}
-  catch(e){$('msg').textContent='Error en fer la coberta: '+e.message}finally{ocupat=false}}
+    $('msg').textContent=await desa(t('fCoberta'),doc.output('blob'))}
+  catch(e){$('msg').textContent=t('errCob',e.message)}finally{ocupat=false}}
 function avis(t){$('msg').textContent=t}
 
 /* ---------- esdeveniments ---------- */
-$('iFotos').addEventListener('change',e=>{afegeixFotos([...e.target.files]);e.target.value=''});
+$('iFotos').addEventListener('change',e=>{S.exemple=false;afegeixFotos([...e.target.files]);e.target.value=''});
 $('iDocx').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const r=await llegeixDocx(f);S.teDocx=true;S.grups=r.grups;Object.assign(S.conf,r.conf);confUI();
-    $('sDocx').textContent=f.name+': '+r.grups.reduce((a,g)=>a+g.fotos.length,0)+' fotos en '+r.grups.length+' apartats';$('sDocx').classList.add('ok');tot()}
-  catch(err){$('sDocx').textContent='No s\'ha pogut llegir: ha de ser un Word .docx (no .doc).';$('sDocx').classList.remove('ok')}});
-$('bModel').addEventListener('click',async()=>{const ja=S.grups.length&&S.fotos.size;$('msg').textContent=await desa('Plantilla àlbum.docx',await fesDocx(ja?S.conf:MODEL.conf,ja?S.grups:MODEL.grups))});
-$('bDesa').addEventListener('click',async()=>{$('msg').textContent=await desa('Plantilla àlbum (revisada).docx',await fesDocx(S.conf,S.grups))});
+    S.exemple=false;st('sDocx','sDocxOk',[f.name,r.grups.reduce((a,g)=>a+g.fotos.length,0),r.grups.length],true);tot()}
+  catch(err){st('sDocx','sDocxErr')}});
+$('bModel').addEventListener('click',async()=>{const ja=S.grups.length&&S.fotos.size;$('msg').textContent=await desa(t('fPlantilla'),await fesDocx(ja?S.conf:model().conf,ja?S.grups:model().grups))});
+$('bDesa').addEventListener('click',async()=>{$('msg').textContent=await desa(t('fRevisada'),await fesDocx(S.conf,S.grups))});
 $('bExemple').addEventListener('click',carregaExemple);$('bPdf').addEventListener('click',pdfInterior);$('bCob').addEventListener('click',pdfCoberta);
 $('selFmt').addEventListener('change',()=>tot(false));$('cMult').addEventListener('change',()=>tot(false));
 ['titol','subtitol','dedicatoria','textContra','portada','contraportada'].forEach(k=>$('c'+k[0].toUpperCase()+k.slice(1)).addEventListener('input',e=>{S.conf[k]=e.target.value;tard()}));
@@ -350,12 +452,23 @@ $('ed').addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.g!=null)S.grups[+d.g].titol=t.value;else if(d.p){const[g,f]=d.p.split('.');S.grups[g].fotos[f].peu=t.value}else if(d.s){const[g,f]=d.s.split('.');S.grups[g].fotos[f].sub=t.value}tard()});
 $('ed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.mv){const[g,f,s]=d.mv.split('.').map(Number);mou(g,f,s)}else if(d.del){const[g,f]=d.del.split('.').map(Number);S.grups[g].fotos.splice(f,1);tot()}
-  else if(d.delg!=null){const g=S.grups[+d.delg];if(g.fotos.length&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Segur?';return}S.grups.splice(+d.delg,1);tot()}});
-$('bGrup').addEventListener('click',()=>{S.grups.push({titol:'Apartat nou',fotos:[]});tot()});
+  else if(d.delg!=null){const g=S.grups[+d.delg];if(g.fotos.length&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=t('segur');return}S.grups.splice(+d.delg,1);tot()}});
+$('bGrup').addEventListener('click',()=>{S.grups.push({titol:t('apNou'),fotos:[]});tot()});
 $('pool').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;if(!S.grups.length)S.grups.push({titol:'',fotos:[]});S.grups[S.grups.length-1].fotos.push({ref:b.dataset.add,peu:'',sub:''});tot()});
 $('bAnt').addEventListener('click',()=>{S.vista--;vista()});$('bSeg').addEventListener('click',()=>{S.vista++;vista()});
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){S.vista--;vista()}if(e.key==='ArrowRight'){S.vista++;vista()}});
 new ResizeObserver(()=>vista()).observe($('view'));
+/* canvi d'idioma: textos fixos, estats, i l'exemple (si és el que hi ha carregat) */
+function idioma(l){LANG=l;try{localStorage.setItem('album-lang',l)}catch(e){}
+  document.documentElement.lang=l;document.title=t('titol');
+  document.querySelectorAll('[data-i]').forEach(n=>n.textContent=t(n.dataset.i));
+  document.querySelectorAll('[data-ia]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.ia)));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
+  for(const id in ST)st(id,ST[id].k,ST[id].a,ST[id].ok);
+  if(S.exemple){S.grups=structuredClone(model().grups);Object.assign(S.conf,structuredClone(model().conf));confUI();$('msg').textContent=t('exempleFet')}else $('msg').textContent='';
+  if(S.fotos.size)tot();else $('pool').innerHTML='<span class="note">'+esc(t('cap'))+'</span>'}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>idioma(b.dataset.lang)));
+st('sDocx','sDocxNo');st('sFotos','sFotosNo');idioma(LANG);
 window.albumProva={afegeixFotos,llegeixDocx,S,tot,pagines,dissenya,dissenyaCoberta,posa,fesDocx};
 }
 </script>
