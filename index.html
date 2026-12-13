@@ -143,7 +143,7 @@
 </main>
 
 <footer>
-  <div class="wrap">© <span id="any"></span> Miquel Àngel Prats</div>
+  <div class="wrap">© <span id="any"></span> Miquel Àngel Prats · <a id="correuPeu" href="#"></a></div>
 </footer>
 
 <script>
@@ -179,6 +179,9 @@
   const correu = document.getElementById("correu");
   correu.href = "mailto:" + u + "@" + d;
   correu.title = u + "@" + d;
+  const peu = document.getElementById("correuPeu");
+  peu.href = "mailto:" + u + "@" + d;
+  peu.textContent = u + "@" + d;
 
   document.getElementById("any").textContent = new Date().getFullYear();
 </script>

@@ -9,6 +9,8 @@ Aquest repositori es publica amb GitHub Pages (branca `main`, carpeta arrel) a
    paraules separades amb guions (p. ex. `rubrica-debat`).
 2. Desa la pàgina com a `<carpeta>/index.html`. Si té fitxers auxiliars (imatges,
    CSS, JS), van dins la mateixa carpeta amb rutes relatives.
+   Just abans de `</body>`, hi va el peu d'autoria comú (nom, correu i enllaç a totes
+   les aplicacions): `<script src="../autoria.js" defer></script>`.
 3. Afegeix una entrada a la llista `apps` de l'`index.html` de l'arrel
    (carpeta, títol, descripció d'una línia).
 4. Fes commit i push directament a `main`. La pàgina queda disponible en un o dos

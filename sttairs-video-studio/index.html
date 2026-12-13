@@ -1082,5 +1082,6 @@ document.fonts.load('800 40px Nunito').then(()=>goTo(0,true));logoP.then(()=>goT
 (async()=>{if(!window.claude)return;[tts,sample,downloads]=await Promise.all(['tts','sample','downloads'].map(n=>claude.use(n).catch(()=>null)));fillVoices();$('outRow').style.display=outBlob&&downloads?'flex':'none'})();
 }
 </script>
+<script src="../autoria.js" defer></script>
 </body>
 </html>
