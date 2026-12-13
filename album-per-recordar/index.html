@@ -25,6 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyp
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
 h2{font-size:24px;line-height:1.15;margin:0 0 12px}
 .lead{max-width:62ch;color:var(--soft);margin:0}
+.exemple{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:14px 0 0;color:var(--soft);font-size:15px}.exemple button{width:auto;margin:0}
 .priv{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding:6px 12px;border-radius:99px;background:var(--blueBg);color:var(--blue);font-size:15px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
 .step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -87,6 +88,7 @@ textarea{min-height:70px;resize:vertical}
   <h1>Àlbum per recordar</h1>
   <p class="lead">Fes un àlbum de fotos per imprimir amb una foto per pàgina i, a sota, qui hi surt i quin parentiu té, en lletra ben grossa. Va bé per a persones grans o amb problemes de memòria, com l'Alzheimer.</p>
   <div class="priv">Les fotos no surten del teu ordinador: tot es fa dins del navegador.</div>
+  <p class="exemple"><button id="bExemple" type="button">Mira un exemple</button> <span>Un àlbum d'una família inventada i dibuixada, per veure com queda abans de començar.</span></p>
 
   <div class="steps">
     <div class="step"><h3><span class="n">1</span>Plantilla</h3>
@@ -219,9 +221,20 @@ async function fesDocx(conf,grups){
   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
   z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W_NS}"><w:body>${b}</w:body></w:document>`);
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
-const MODEL={conf:{titol:'Maria,',subtitol:'aquesta és la teva família',dedicatoria:'Amb tot l’amor dels teus fills, néts i besnéts.\nNadal 2026',portada:'2',contraportada:'5',textContra:'Tota la família, junta'},
-  grups:[{titol:'La teva família',fotos:[{ref:'1',peu:'El Pere',sub:'el teu marit'},{ref:'2',peu:'Ets tu, la Maria',sub:''},{ref:'3',peu:'La Laia',sub:'la teva filla'},{ref:'4',peu:'L’Arnau',sub:'el teu nét, fill de la Laia i el Jordi'}]},
-         {titol:'Tots junts',fotos:[{ref:'5',peu:'La Laia, tu, el Pere i l’Arnau',sub:'amb la teva filla i el teu nét'}]}]};
+/* l'exemple de la plantilla és el mateix que el de «Mira un exemple» (fotos dibuixades a exemple/) */
+const MODEL={conf:{titol:'Maria,',subtitol:'aquesta és la teva família',dedicatoria:'Amb tot l’amor dels teus fills, néts i besnéts.\nNadal 2026',portada:'6',contraportada:'7',textContra:'Tota la família, junta'},
+  grups:[{titol:'Tu i el Pere',fotos:[{ref:'6',peu:'Tu i el Pere',sub:'el teu marit'},{ref:'2',peu:'Ets tu, la Maria',sub:''},{ref:'1',peu:'El Pere',sub:'el teu marit'}]},
+         {titol:'La teva família',fotos:[{ref:'3',peu:'La Laia',sub:'la teva filla'},{ref:'4',peu:'El Jordi',sub:'el teu gendre, el marit de la Laia'},{ref:'5',peu:'L’Arnau',sub:'el teu nét, fill de la Laia i el Jordi'}]},
+         {titol:'Tots junts',fotos:[{ref:'7',peu:'La Laia, tu, el Pere, el Jordi i l’Arnau',sub:'tota la família'}]}]};
+const EXEMPLE={1:'1.- Pere.jpg',2:'2.- Maria.jpg',3:'3.- Laia.jpg',4:'4.- Jordi.jpg',5:'5.- Arnau.jpg',6:'6.- Pere i Maria.jpg',7:'7.- Tots junts.jpg'};
+async function carregaExemple(){$('msg').textContent='Carregant l’exemple…';
+  try{const files=await Promise.all(Object.entries(EXEMPLE).map(async([n,nom])=>{const r=await fetch('exemple/'+n+'.jpg');if(!r.ok)throw new Error(r.status);return new File([await r.blob()],nom,{type:'image/jpeg'})}));
+    for(const f of S.fotos.values())URL.revokeObjectURL(f.url);S.fotos.clear();
+    S.teDocx=true;S.grups=structuredClone(MODEL.grups);Object.assign(S.conf,structuredClone(MODEL.conf));confUI();S.vista=0;
+    $('sDocx').textContent='Exemple: '+files.length+' fotos en '+S.grups.length+' apartats';$('sDocx').classList.add('ok');
+    await afegeixFotos(files);$('msg').textContent='Això és un exemple. Per fer el vostre àlbum, pugeu la vostra plantilla i les vostres fotos.';
+    document.querySelector('.desk').scrollIntoView({behavior:'smooth'})}
+  catch(e){$('msg').textContent='No s’ha pogut carregar l’exemple. Obre l’aplicació des de la web.'}}
 
 /* ---------- maquetació (en mm; la fan servir la previsualització i el PDF) ---------- */
 const F=()=>FMT[$('selFmt').value];
@@ -330,7 +343,7 @@ $('iDocx').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
   catch(err){$('sDocx').textContent='No s\'ha pogut llegir: ha de ser un Word .docx (no .doc).';$('sDocx').classList.remove('ok')}});
 $('bModel').addEventListener('click',async()=>{const ja=S.grups.length&&S.fotos.size;$('msg').textContent=await desa('Plantilla àlbum.docx',await fesDocx(ja?S.conf:MODEL.conf,ja?S.grups:MODEL.grups))});
 $('bDesa').addEventListener('click',async()=>{$('msg').textContent=await desa('Plantilla àlbum (revisada).docx',await fesDocx(S.conf,S.grups))});
-$('bPdf').addEventListener('click',pdfInterior);$('bCob').addEventListener('click',pdfCoberta);
+$('bExemple').addEventListener('click',carregaExemple);$('bPdf').addEventListener('click',pdfInterior);$('bCob').addEventListener('click',pdfCoberta);
 $('selFmt').addEventListener('change',()=>tot(false));$('cMult').addEventListener('change',()=>tot(false));
 ['titol','subtitol','dedicatoria','textContra','portada','contraportada'].forEach(k=>$('c'+k[0].toUpperCase()+k.slice(1)).addEventListener('input',e=>{S.conf[k]=e.target.value;tard()}));
 $('ed').addEventListener('input',e=>{const t=e.target,d=t.dataset;

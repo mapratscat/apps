@@ -10,6 +10,8 @@ Eina web per fer un àlbum de fotos familiar per imprimir, pensat per a persones
 
 ## Com es fa servir
 
+Per veure com queda abans de començar, el botó **Mira un exemple** carrega un àlbum d'una família inventada, amb dibuixos (a la carpeta `exemple/`). La plantilla de Word que es descarrega és la d'aquest mateix exemple.
+
 1. **Plantilla.** Descarrega la plantilla de Word des de l'aplicació i omple-la. **Només es canvia el que està en blau**; el que està en negre (`Títol:`, `Apartat:`, les capçaleres de les taules…) es deixa tal com està.
    - `Títol`, `Subtítol`, `Dedicatòria`, `Portada`, `Contraportada` i `Text contraportada` fan la primera pàgina i la coberta (a `Portada` i `Contraportada` hi va el número d'una foto);
    - cada `Apartat:` porta el nom de l'apartat i, a sota, una taula amb una fila per foto: **número**, **qui hi surt** i **parentiu**.
