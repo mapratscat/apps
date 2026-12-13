@@ -273,7 +273,7 @@ function vista(){const v=$('view');if(!S.fotos.size){return}
   const k=Math.min((Math.min(v.clientWidth,1240))/(2*W),3.2);v.innerHTML='';const sp=document.createElement('div');sp.className='spread';
   if(S.vista===nV-1){const C=dissenyaCoberta();C.pages.forEach((E,j)=>sp.appendChild(pinta(E,C.CW,C.CH,Math.min(v.clientWidth,1240)/(2*C.CW))));$('pNum').textContent='Coberta';$('pInfo').textContent='Contracoberta (esquerra) i coberta (dreta), amb 3 mm de marge de tall'}
   else{const a=S.vista*2-1,b=a+1;sp.appendChild(a>=0?pinta(dissenya(P[a],a),W,H,k):pinta([],W,H,k,'buit'));if(b<P.length)sp.appendChild(pinta(dissenya(P[b],b),W,H,k));
-    $('pNum').textContent=(a>=0?'Pàg. '+(a+1)+'–'+(b+1):'Pàg. 1')+' de '+P.length;$('pInfo').textContent=P.length+' pàgines · fletxes del teclat per passar pàgina'}
+    $('pNum').textContent='Pàg. '+(a<0?1:b<P.length?(a+1)+'–'+(b+1):a+1)+' de '+P.length;$('pInfo').textContent=P.length+' pàgines · fletxes del teclat per passar pàgina'}
   v.appendChild(sp)}
 
 /* ---------- avisos, editor ---------- */
