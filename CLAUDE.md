@@ -13,7 +13,8 @@ Aquest repositori es publica amb GitHub Pages (branca `main`, carpeta arrel) a
    les aplicacions): `<script src="../autoria.js" defer></script>`.
    Aquest peu també compta i mostra les visites (`comptador.js`, amb GoatCounter).
 3. Afegeix una entrada a la llista `apps` de l'`index.html` de l'arrel
-   (carpeta, títol, descripció d'una línia).
+   (dimensió, carpeta, títol, descripció d'una línia). La dimensió ha de ser una de la
+   llista `dimensions` del mateix fitxer (`aprendre`, `crear` o `familia`).
 4. Fes commit i push directament a `main`. La pàgina queda disponible en un o dos
    minuts a `https://mapratscat.github.io/apps/<carpeta>/`.
 5. Retorna a l'usuari l'enllaç final.

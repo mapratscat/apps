@@ -78,7 +78,10 @@
   section { padding: 48px 0 24px; }
   h2 { margin: 0 0 6px; font: 600 1.6rem/1.2 Fraunces, Georgia, serif; }
   .intro { margin: 0 0 24px; color: var(--muted); }
-  #llista { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px;
+  .dimensio { margin-top: 36px; }
+  .dimensio h3 { margin: 0; padding-top: 18px; border-top: 1px solid var(--border); font: 600 1.25rem/1.25 Fraunces, Georgia, serif; color: var(--ink); }
+  .dimensio > p { margin: 4px 0 16px; color: var(--muted); font-size: .95rem; }
+  .llista { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   a.card {
     display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px;
@@ -140,7 +143,7 @@
   <section>
     <h2>Aplicacions i recursos</h2>
     <p class="intro">Eines interactives per a la docència i la gestió educativa, creades amb <em>vibe coding</em>: desenvolupades conversant amb models d'IA generativa, sense programar línia a línia. Funcionen directament al navegador.</p>
-    <ul id="llista"></ul>
+    <div id="dimensions"></div>
   </section>
 </main>
 
@@ -150,34 +153,49 @@
 
 <script src="comptador.js"></script>
 <script>
-  // Afegiu aquí cada aplicació nova: carpeta, títol i descripció breu.
+  // Dimensions en què s'agrupen les aplicacions, en l'ordre en què surten.
+  const dimensions = [
+    { id: "aprendre", titol: "Aprendre i practicar", desc: "Per explorar, entrenar-se i jugar, a l'aula o a casa." },
+    { id: "crear", titol: "Crear materials docents", desc: "Per preparar documents, cursos i vídeos." },
+    { id: "familia", titol: "Família i records", desc: "Per imprimir i compartir amb els de casa." },
+  ];
+  // Afegiu aquí cada aplicació nova: dimensió, carpeta, títol i descripció breu.
   const apps = [
-    { carpeta: "e2g", titol: "Simulador gràfic d'equacions de segon grau",
+    { dimensio: "aprendre", carpeta: "e2g", titol: "Simulador gràfic d'equacions de segon grau",
       desc: "Visualització interactiva de paràboles i les seves arrels." },
-    { carpeta: "tres-en-ratlla", titol: "Tres en ratlla en línia",
+    { dimensio: "aprendre", carpeta: "tres-en-ratlla", titol: "Tres en ratlla en línia",
       desc: "Partida per a dos jugadors en temps real, cadascú des del seu dispositiu." },
-    { carpeta: "extractor-word", titol: "Extractor de seccions de Word",
+    { dimensio: "crear", carpeta: "extractor-word", titol: "Extractor de seccions de Word",
       desc: "Extreu un apartat d'un document .docx i passa'l a Google Docs o a un Word nou." },
-    { carpeta: "simulador-trobades", titol: "Simulador de trobades professionals",
+    { dimensio: "aprendre", carpeta: "simulador-trobades", titol: "Simulador de trobades professionals",
       desc: "Entrevistes simulades amb IA (clínica, educativa i laboral), amb supervisor docent i feedback per rúbrica." },
-    { carpeta: "sttairs-builder", titol: "STTAIRS Module Builder",
+    { dimensio: "crear", carpeta: "sttairs-builder", titol: "STTAIRS Module Builder",
       desc: "Converteix el Word d'un mòdul STTAIRS en una còpia de seguretat de Moodle (.mbz), amb l'informe de producció." },
-    { carpeta: "album-per-recordar", titol: "Àlbum per recordar",
+    { dimensio: "familia", carpeta: "album-per-recordar", titol: "Àlbum per recordar",
       desc: "Àlbum de fotos per imprimir amb el nom i el parentiu de cada persona en lletra grossa, per a persones amb problemes de memòria." },
-    { carpeta: "calendari-per-recordar", titol: "Calendari per recordar",
+    { dimensio: "familia", carpeta: "calendari-per-recordar", titol: "Calendari per recordar",
       desc: "Calendari de paret o de sobretaula per imprimir, amb una foto per mes i la cara de cada familiar el dia del seu aniversari o del seu sant." },
-    { carpeta: "sttairs-video-studio", titol: "STTAIRS Video Studio",
+    { dimensio: "crear", carpeta: "sttairs-video-studio", titol: "STTAIRS Video Studio",
       desc: "Generador de vídeos explicatius dels mòduls STTAIRS: guió, presentador il·lustrat, veu, subtítols i MP4." },
   ];
-  const ul = document.getElementById("llista");
-  apps.forEach((a, i) => {
+  let num = 0;
+  dimensions.forEach(d => {
+   const grup = document.createElement("div");
+   grup.className = "dimensio";
+   grup.innerHTML = `<h3 id="${d.id}"></h3><p></p><ul class="llista" aria-labelledby="${d.id}"></ul>`;
+   grup.querySelector("h3").textContent = d.titol;
+   grup.querySelector("p").textContent = d.desc;
+   const ul = grup.querySelector("ul");
+   apps.filter(a => a.dimensio === d.id).forEach(a => {
     const li = document.createElement("li");
     li.innerHTML = `<a class="card" href="${a.carpeta}/"><span class="num"></span><span class="title"></span><span class="desc"></span><span class="go">Obre l'aplicació →</span><span class="visites"></span></a>`;
-    li.querySelector(".num").textContent = String(i + 1).padStart(2, "0");
+    li.querySelector(".num").textContent = String(++num).padStart(2, "0");
     li.querySelector(".title").textContent = a.titol;
     li.querySelector(".desc").textContent = a.desc;
     ul.appendChild(li);
     if (window.comptador) comptador.llegeix(a.carpeta + "/").then(n => { if (n) li.querySelector(".visites").textContent = comptador.text(n, "ca"); });
+   });
+   document.getElementById("dimensions").appendChild(grup);
   });
 
   // El correu es munta en temps d'execució perquè no aparegui com a text pla al codi.
