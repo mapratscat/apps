@@ -37,8 +37,13 @@ window.comptador = (function () {
   }
 
   /* Promesa amb el nombre de visites d'una pàgina (0 si encara no en té), o null si no es pot saber */
-  function llegeix(adreca) {
-    return fetch(SERVEI + "/counter/" + encodeURIComponent(ruta(adreca)) + ".json?start=" + inici())
+  function llegeix(adreca) { return demana(encodeURIComponent(ruta(adreca))); }
+
+  /* El mateix, sumant totes les pàgines */
+  function total() { return demana("TOTAL"); }
+
+  function demana(que) {
+    return fetch(SERVEI + "/counter/" + que + ".json?start=" + inici())
       .then(function (r) { return r.ok || r.status === 404 ? r.json() : null; })
       .then(function (j) { var n = j ? parseInt(String(j.count).replace(/\D/g, ""), 10) : NaN; return isNaN(n) ? null : n; })
       .catch(function () { return null; });
@@ -50,5 +55,5 @@ window.comptador = (function () {
     return n.toLocaleString(lang) + " " + T[lang][n === 1 ? 0 : 1];
   }
 
-  return { compta: compta, llegeix: llegeix, text: text };
+  return { compta: compta, llegeix: llegeix, total: total, text: text };
 })();

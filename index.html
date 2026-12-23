@@ -193,7 +193,7 @@
     li.querySelector(".title").textContent = a.titol;
     li.querySelector(".desc").textContent = a.desc;
     ul.appendChild(li);
-    if (window.comptador) comptador.llegeix(a.carpeta + "/").then(n => { if (n) li.querySelector(".visites").textContent = comptador.text(n, "ca"); });
+    if (window.comptador) comptador.llegeix(a.carpeta + "/").then(n => { if (n !== null) li.querySelector(".visites").textContent = comptador.text(n, "ca"); });
    });
    document.getElementById("dimensions").appendChild(grup);
   });
@@ -212,7 +212,11 @@
   // Comptador de visites (comptador.js)
   if (window.comptador) {
     comptador.compta();
-    comptador.llegeix().then(n => { if (n) document.getElementById("visites").textContent = " · " + comptador.text(n, "ca"); });
+    Promise.all([comptador.llegeix(), comptador.total()]).then(([inici, tot]) => {
+      if (inici === null || tot === null) return;
+      inici = Math.max(inici, 1); // com a mínim, la visita que es fa ara
+      document.getElementById("visites").textContent = " · Pàgina inicial: " + comptador.text(inici, "ca") + " · Total amb les aplicacions: " + comptador.text(Math.max(tot, inici), "ca");
+    });
   }
 </script>
 </body>
