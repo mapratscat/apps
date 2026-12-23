@@ -90,6 +90,8 @@
   .title { font-weight: 600; font-size: 1.02rem; color: var(--text); }
   .desc { color: var(--muted); font-size: .92rem; }
   .go { margin-top: auto; padding-top: 6px; color: var(--accent); font-size: .88rem; font-weight: 500; }
+  .visites { color: var(--muted); font-size: .8rem; }
+  .visites:empty { display: none; }
 
   footer { padding: 32px 0 48px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); margin-top: 32px; }
   @media (prefers-reduced-motion: reduce) { a.card { transition: none; } a.card:hover { transform: none; } }
@@ -143,9 +145,10 @@
 </main>
 
 <footer>
-  <div class="wrap">© <span id="any"></span> Miquel Àngel Prats · <a id="correuPeu" href="#"></a></div>
+  <div class="wrap">© <span id="any"></span> Miquel Àngel Prats · <a id="correuPeu" href="#"></a><span id="visites"></span></div>
 </footer>
 
+<script src="comptador.js"></script>
 <script>
   // Afegiu aquí cada aplicació nova: carpeta, títol i descripció breu.
   const apps = [
@@ -167,11 +170,12 @@
   const ul = document.getElementById("llista");
   apps.forEach((a, i) => {
     const li = document.createElement("li");
-    li.innerHTML = `<a class="card" href="${a.carpeta}/"><span class="num"></span><span class="title"></span><span class="desc"></span><span class="go">Obre l'aplicació →</span></a>`;
+    li.innerHTML = `<a class="card" href="${a.carpeta}/"><span class="num"></span><span class="title"></span><span class="desc"></span><span class="go">Obre l'aplicació →</span><span class="visites"></span></a>`;
     li.querySelector(".num").textContent = String(i + 1).padStart(2, "0");
     li.querySelector(".title").textContent = a.titol;
     li.querySelector(".desc").textContent = a.desc;
     ul.appendChild(li);
+    if (window.comptador) comptador.llegeix(a.carpeta + "/").then(n => { if (n) li.querySelector(".visites").textContent = comptador.text(n, "ca"); });
   });
 
   // El correu es munta en temps d'execució perquè no aparegui com a text pla al codi.
@@ -184,6 +188,12 @@
   peu.textContent = u + "@" + d;
 
   document.getElementById("any").textContent = new Date().getFullYear();
+
+  // Comptador de visites (comptador.js)
+  if (window.comptador) {
+    comptador.compta();
+    comptador.llegeix().then(n => { if (n) document.getElementById("visites").textContent = " · " + comptador.text(n, "ca"); });
+  }
 </script>
 </body>
 </html>

@@ -11,6 +11,7 @@ Aquest repositori es publica amb GitHub Pages (branca `main`, carpeta arrel) a
    CSS, JS), van dins la mateixa carpeta amb rutes relatives.
    Just abans de `</body>`, hi va el peu d'autoria comú (nom, correu i enllaç a totes
    les aplicacions): `<script src="../autoria.js" defer></script>`.
+   Aquest peu també compta i mostra les visites (`comptador.js`, amb GoatCounter).
 3. Afegeix una entrada a la llista `apps` de l'`index.html` de l'arrel
    (carpeta, títol, descripció d'una línia).
 4. Fes commit i push directament a `main`. La pàgina queda disponible en un o dos

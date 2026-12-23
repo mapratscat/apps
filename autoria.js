@@ -13,6 +13,7 @@
   var f = document.createElement("footer");
   f.id = "autoria";
   f.setAttribute("style", "clear:both;margin:0;padding:16px 20px;text-align:center;font:14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:#5d5a55;background:#f4f2ee;border-top:1px solid #dcd8d0;position:relative;z-index:1");
+  var visites = null;
   function pinta() {
     var t = T[(document.documentElement.lang || lang).slice(0, 2)] || T.ca;
     f.innerHTML = "";
@@ -23,9 +24,18 @@
     f.appendChild(document.createTextNode(" · "));
     var w = document.createElement("a"); w.href = "../"; w.textContent = t.totes; f.appendChild(w);
     [a, w].forEach(function (x) { x.style.color = "#284f86"; });
+    if (visites) f.appendChild(document.createTextNode(" · " + comptador.text(visites, (document.documentElement.lang || lang).slice(0, 2))));
   }
   pinta();
   document.body.appendChild(f);
+  /* comptador de visites */
+  var s = document.createElement("script");
+  s.src = "../comptador.js";
+  s.onload = function () {
+    comptador.compta();
+    comptador.llegeix().then(function (n) { visites = n; if (n) pinta(); });
+  };
+  document.head.appendChild(s);
   /* si l'aplicació canvia d'idioma (p. ex. l'Àlbum per recordar), el peu també */
   new MutationObserver(pinta).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();
