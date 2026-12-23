@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendari per recordar</title>
-<meta name="description" content="Fes un calendari de paret per imprimir amb una foto per a cada mes i la cara de cada familiar el dia del seu aniversari o del seu sant. Les fotos no surten de l'ordinador.">
+<meta name="description" content="Fes un calendari de paret o de sobretaula per imprimir amb una foto per a cada mes i la cara de cada familiar el dia del seu aniversari o del seu sant. Les fotos no surten de l'ordinador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -80,7 +80,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:14px;color:var(--soft);pad
 .mesos h3{margin:0;font-size:17px}.mesos h3::first-letter{text-transform:uppercase}
 .mesos .tile{display:block;width:100%;border-radius:8px;background:var(--bg)}
 .mesos .buit{aspect-ratio:194/100;border:2px dashed var(--line);border-radius:8px}
-.acts{display:flex;gap:6px;flex-wrap:wrap}.acts>*{flex:1;font-size:14px;min-height:38px;padding:4px 8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts>*{flex:1 1 auto;font-size:14px;min-height:38px;padding:4px 8px}
 .mesos textarea{font:inherit;font-size:15px;width:100%;min-height:74px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .conf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .fest{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 18px;margin:12px 0}
@@ -314,31 +314,45 @@ function graella(E,m,y,g){const x0=g.x0||g.mx,am=g.w-g.mx-x0;if(!g.nu){E.push(tx
   y+=hd;const primer=(new Date(S.any,m-1,1).getDay()+(dg?0:6))%7,nd=new Date(S.any,m,0).getDate(),files=Math.ceil((primer+nd)/7);
   const cel=celebracions(m),fes={};festiusActius().filter(f=>f.m===m).forEach(f=>fes[f.d]=fes[f.d]?fes[f.d]+' · '+f.nom:f.nom);
   /* les setmanes amb alguna celebració són més altes, perquè les cares es vegin bé */
-  const pes=Array.from({length:files},(_,f)=>Object.keys(cel).some(d=>Math.floor((+d+primer-1)/7)===f)?1.4:1),uni=(g.fi-y)/pes.reduce((a,b)=>a+b),tops=[y];pes.forEach((p,f)=>tops.push(tops[f]+p*uni));
+  const pes=Array.from({length:files},(_,f)=>{const n=Math.max(0,...Object.keys(cel).filter(d=>Math.floor((+d+primer-1)/7)===f).map(d=>cel[d].length));return n>2?1.8:n>1?1.6:n?1.4:1}),uni=(g.fi-y)/pes.reduce((a,b)=>a+b),tops=[y];pes.forEach((p,f)=>tops.push(tops[f]+p*uni));
   for(let c=0;c<files*7;c++){const fi=Math.floor(c/7),ch=pes[fi]*uni,d=c-primer+1,x=x0+(c%7)*cw,cy=tops[fi],ok=d>=1&&d<=nd,ev=ok&&cel[d]?cel[d].slice(0,4):[];
     E.push({k:'rect',x,y:cy,w:cw,h:ch,c:!ok?'#f3f2ef':ev.length?(ev.some(e=>e.ico==='pastis')?'#fdf0dc':'#e9f1fb'):'#ffffff',v:'#aab3c0'});
     if(ok){const C=[],k=g.k;casella(C,d,0,0,cw/k,ch/k,ev,fes[d],c%7===colDg||!!fes[d]);
       C.forEach(e=>{e.x=x+e.x*k;e.y=cy+e.y*k;for(const p of['w','h','r','pt','g'])if(typeof e[p]==='number')e[p]*=k;E.push(e)})}}}
 
-function festa(E,s,x,y,w,max){let pt=7;const llarga=s.split(' ').sort((a,b)=>b.length-a.length)[0];while(pt>4.5&&(ample(llarga,pt)>w||linies(s,w,pt,9).length>max))pt-=.25;linies(s,w,pt,max).forEach((l,i)=>E.push(txt(l,x,y+i*2.7,pt,{c:VERM})))}
+function festa(E,s,x,y,w,max){let pt=8;const llarga=s.split(' ').sort((a,b)=>b.length-a.length)[0];while(pt>4.5&&(ample(llarga,pt)>w||linies(s,w,pt,9).length>max))pt-=.25;linies(s,w,pt,max).forEach((l,i)=>E.push(txt(l,x,y+i*2.7,pt,{c:VERM})))}
 function casella(E,d,x,y,w,h,ev,fes,vermell){const n=ev.length;
   E.push(txt(String(d),x+1.6,y+7.2,22,{b:1,c:vermell?VERM:TINTA}));
   if(!n){if(fes){const l=linies(fes,w-3,9,3);l.forEach((s,i)=>{const p=encaixa(s,w-3,9,6);E.push(txt(p.s,x+w/2,y+h-2-(l.length-1-i)*3.6,p.pt,{c:VERM,a:'center'}))})}return}
   const nx=x+1.6+ample(String(d),22,1)+1;
+  /* a les caselles estretes, el festiu va en una línia pròpia sota el número */
+  const cap=fes&&w<26?3.4:0,posaFes=()=>{if(cap){const p=encaixa(fes,w-1.6,8,5);E.push(txt(p.s,x+w/2,y+10.4,p.pt,{c:VERM,a:'center'}))}else festa(E,fes,nx,y+3.4,x+w-1-nx,2)};
   if(n===1){const e=ev[0],par=S.parentiu&&S.model!=='costat'?e.p.parentiu.split(',')[0].trim():'',peu=8.2;
     /* amb prou alçada, la cara va centrada sota el número; si no, al costat */
-    const rs=Math.min((y+h-peu-.6-y-1.2)/2,(w-12.4)/2),rc=Math.min((h-8.2-peu-.6)/2,w/2-1),sota=rc>=rs*.85,r=sota?rc:rs,cx=sota?x+w/2:x+w-1.2-r;
-    cara(E,e.p,cx,sota?y+8.2+r:y+1.2+r,r);
+    const rs=Math.min((y+h-peu-.6-y-1.2)/2,(w-12.4)/2),rc=Math.min((h-8.2-cap-peu-.6)/2,w/2-1),sota=rc>=rs*.85||fes&&rc>=(cap?3.5:5.5),r=sota?rc:rs,cx=sota?x+w/2:x+w-1.2-r;
+    cara(E,e.p,cx,sota?y+8.2+cap+r:y+1.2+r,r);
     const tx0=sota?nx:x+1.4,ta=sota?x+w-1-nx:cx-r-x-1.8;
-    if(fes)festa(E,fes,tx0,sota?y+3.4:y+10.6,ta,sota?2:3);
-    else if(e.edat){const p=encaixa(t('anys',e.edat),ta,sota?11:8.5,5.5,1);E.push(txt(p.s,sota?x+w-1.4:tx0,sota?y+6.6:y+11.6,p.pt,{b:1,c:GRIS,a:sota?'right':'left'}))}
-    const nom=e.p.nom+(e.edat&&fes?', '+e.edat:'');E.push({k:'ico',n:e.ico,x:x+.8,y:y+h-peu+.2,w:7.4,h:7.4});
-    const tx=x+8.8,tw=w-9.4,a=encaixa(nom,tw,12,6.5,1);E.push(txt(a.s,tx,par?y+h-4.4:y+h-2.9,a.pt,{b:1}));
-    if(par){const b=encaixa(par,tw,8.5,5.5);E.push(txt(b.s,tx,y+h-1.3,b.pt,{c:GRIS}))}return}
-  if(fes)festa(E,fes,nx,y+3.4,x+w-1-nx,2);
-  const cw=(w-1)/n,ic=Math.min(7,cw*.52),alt=y+8,r=Math.min(cw/2-.4,(y+h-ic-3.2-alt)/2);
-  ev.forEach((e,i)=>{const cx=x+.5+cw*(i+.5);cara(E,e.p,cx,alt+r,r);E.push({k:'ico',n:e.ico,x:cx-ic/2,y:alt+2*r-.2,w:ic,h:ic});
-    const a=encaixa(e.p.nom+(e.edat&&n===2?', '+e.edat:''),cw-.6,8.5,4.5,1);E.push(txt(a.s,cx,Math.min(y+h-1,alt+2*r+ic+3),a.pt,{b:1,a:"center"}))})}
+    if(fes&&sota)posaFes();
+    else if(e.edat&&!fes){const p=encaixa(t('anys',e.edat),ta,sota?11:8.5,5.5,1);E.push(txt(p.s,sota?x+w-1.4:tx0,sota?y+6.6:y+11.6,p.pt,{b:1,c:GRIS,a:sota?'right':'left'}))}
+    const baix=fes&&!sota?fes:par,tx=x+8.8,tw=w-9.4,ambE=e.p.nom+', '+e.edat,nom=e.edat&&fes&&ample(ambE,8,1)<=tw?ambE:e.p.nom; // si al costat de la cara no hi cap el festiu, va sota el nom
+    E.push({k:'ico',n:e.ico,x:x+.8,y:y+h-peu+.2,w:7.4,h:7.4});
+    if(!baix){for(let pt=12;pt>=6.5;pt-=.5){const l=parteix(nom,tw,pt);if(l&&l.length<=(pt>9.5?1:2)){l.forEach((s,i)=>E.push(txt(s,tx,y+h-4.1+(i-(l.length-1)/2)*mm(pt)*1.1+mm(pt)*.35,pt,{b:1})));return}}}
+    const a=encaixa(nom,tw,12,6,1);E.push(txt(a.s,tx,baix?y+h-4.4:y+h-2.9,a.pt,{b:1}));
+    if(baix){const b=encaixa(baix,tw,8.5,5);E.push(txt(b.s,tx,y+h-1.3,b.pt,{c:baix===par?GRIS:VERM}))}return}
+  if(fes)posaFes();
+  /* diverses celebracions: es prova en columnes i en files, i es queda la distribució amb els noms i les cares més grans */
+  const prova=noms=>{let mi=null;for(let c=1;c<=n;c++){const f=Math.ceil(n/c),bw=(w-1)/c,bh=(h-8.4-cap)/f;for(const costat of[false,true])for(let pt=9;pt>=4.5;pt-=.5){
+      const lh=mm(pt)*1.12,d=costat?Math.min(bh-.5,bw*.42):0,ic=costat?Math.min(6,d*.75):Math.min(7,bw*.5,bh*.27),tx=costat?d+ic*.8+.6:.3,tw=bw-tx-.3,L=noms.map(s=>parteix(s,tw,pt));
+      if(L.some(l=>!l||l.length>2||costat&&l.length*lh>bh))continue;
+      const nl=Math.max(...L.map(l=>l.length)),r=costat?d/2:Math.min(bw/2-.4,(bh-ic-nl*lh-.5)/2);if(r<2)continue;
+      const p=2*Math.min(pt/8,1)+Math.min(r/5.5,1);if(!mi||p>mi.p)mi={p,c,bw,bh,costat,pt,lh,d,ic,tx,L,r,nl}}}return mi};
+  const sol=ev.map(e=>e.p.nom),amb=prova(ev.map(e=>e.p.nom+(e.edat?', '+e.edat:''))),nu=prova(sol);
+  const q=amb&&(!nu||amb.p>=nu.p-.02)?amb:nu||prova(sol.map(s=>encaixa(s.split(/\s+/)[0],(w-1)/2-3,4.5,4.5,1).s));if(!q)return;
+  ev.forEach((e,i)=>{const bx=x+.5+q.bw*(i%q.c),by=y+8+cap+q.bh*Math.floor(i/q.c),l=q.L[i],linia=(s,k,X,Y,a)=>E.push(txt(s,X,Y+k*q.lh,q.pt,{b:1,a}));
+    if(q.costat){cara(E,e.p,bx+q.r+.2,by+q.bh/2,q.r);E.push({k:'ico',n:e.ico,x:bx+q.d-q.ic*.2,y:by+q.bh/2+q.r-q.ic,w:q.ic,h:q.ic});l.forEach((s,k)=>linia(s,k,bx+q.tx,by+q.bh/2-l.length*q.lh/2+q.lh*.78,'left'))}
+    else{const cx=bx+q.bw/2;cara(E,e.p,cx,by+q.r,q.r);E.push({k:'ico',n:e.ico,x:cx-q.ic/2,y:by+2*q.r-.2,w:q.ic,h:q.ic});l.forEach((s,k)=>linia(s,k,cx,by+2*q.r+q.ic+q.lh*.75,'center'))}})}
+/* parteix un nom per paraules; null si alguna no hi cap */
+function parteix(s,w,pt){const l=[];for(const p of s.trim().split(/\s+/)){if(ample(p,pt,1)>w)return null;const a=l.length?l[l.length-1]+' '+p:p;if(l.length&&ample(a,pt,1)<=w)l[l.length-1]=a;else l.push(p)}return l.length?l:['']}
 
 /* ---------- previsualització (SVG) ---------- */
 const uIco={};for(const k in ICONES)uIco[k]='data:image/svg+xml,'+encodeURIComponent(ICONES[k]);
@@ -366,6 +380,9 @@ function avisos(){const w=[],buits=[];
   S.mesos.forEach((m,i)=>{if(!m.foto){buits.push(nomFull(i));return}const e=visibles(i).flatMap(p=>p.E).find(x=>x.gran),c=retall(e.ph,e.q,e.w/e.h);if(c.fw*e.ph.w/(e.w*u/25.4)<110)w.push(t('wPetita',nomFull(i)));
     });
   for(let m=1;m<=12;m++){const c=celebracions(m);for(const d in c)if(c[d].length>4)w.push(t('wMolts',dataTxt({d:+d,m})))}
+  /* la lletra del PDF només té els caràcters d'Europa occidental */
+  const rars=[...new Set([S.titol||'',S.subtitol,...S.persones.flatMap(p=>[p.nom,p.parentiu]),...S.locals.map(f=>f.nom),...S.mesos.flatMap((m,i)=>[m.peu,frase(i)])].join('').match(/[^\u0000-\u00ff\u2013\u2014\u2018-\u201e\u2022\u2026\u20ac\u0152\u0153\u0160\u0161\u0178\u017d\u017e]/gu)||[])];
+  if(rars.length)w.push(t('wLletra',rars.join(' ')));
   if(buits.length&&buits.length<13)w.push(t('wMes',buits.join(', ')));
   $('warns').innerHTML=w.map(x=>`<div class="warn">${esc(x)}</div>`).join('');
   $('sFam').textContent=t('nFam',S.persones.length);$('sMes').textContent=t('nMes',S.mesos.filter(m=>m.foto).length)}
@@ -412,7 +429,7 @@ async function mapa(ph,q,wmm,hmm,rodo){const bm=await createImageBitmap(ph.blob)
   if(rodo){x.beginPath();x.arc(w/2,h/2,w/2,0,7);x.clip()}x.imageSmoothingQuality='high';x.drawImage(bm,ph.w*c.fx,ph.h*c.fy,sw,sh,0,0,w,h);bm.close();return k.toDataURL(rodo?'image/png':'image/jpeg',.9)}
 const pngIco={};
 async function icona(n){if(pngIco[n])return pngIco[n];const im=new Image();im.src=uIco[n];await im.decode();const c=document.createElement('canvas');c.width=c.height=300;c.getContext('2d').drawImage(im,0,0,300,300);return pngIco[n]=c.toDataURL('image/png')}
-async function fesPdf(avanca=()=>{}){const u=MIDES[S.mida]/W,fulls=cares(),f=[fulls[0].w*u,fulls[0].h*u],o=apaisat()?'landscape':'portrait',doc=new jspdf.jsPDF({unit:'mm',format:f,orientation:o,compress:true}),mides={};
+async function fesPdf(avanca=()=>{}){const u=MIDES[S.mida]/W,fulls=cares(),llarg={a3:420,a4:297,a5:210}[S.mida],f=apaisat()?[llarg,MIDES[S.mida]]:[MIDES[S.mida],llarg],o=apaisat()?'landscape':'portrait',doc=new jspdf.jsPDF({unit:'mm',format:f,orientation:o,compress:true}),mides={};
   /* cada cara s'incrusta una sola vegada, a la mida més gran en què surt */
   fulls.flatMap(p=>p.E).forEach(e=>{if(e.rodo)mides[e.id]=Math.max(mides[e.id]||0,e.w*u)});const fetes={};
   for(let i=0;i<fulls.length;i++){if(i)doc.addPage(f,o);

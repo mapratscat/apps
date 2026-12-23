@@ -1,6 +1,6 @@
 # Calendari per recordar
 
-Eina web per fer un calendari de paret familiar per imprimir, germana de l'[Àlbum per recordar](../album-per-recordar/):
+Eina web per fer un calendari familiar de paret o de sobretaula per imprimir, germana de l'[Àlbum per recordar](../album-per-recordar/):
 
 - un full per mes, amb la foto a dalt i el mes a sota, i una portada;
 - el dia de l'**aniversari** d'algú hi surt la seva cara amb un **pastís**, i el dia del seu **sant**, amb un **angelet**;

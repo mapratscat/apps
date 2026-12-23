@@ -3,7 +3,7 @@ window.CAL = (function () {
   const TXT = {
     ca: {
       titol: "Calendari per recordar",
-      lead: "Fes un calendari de paret per imprimir, amb una foto per a cada mes i la cara de cada familiar el dia del seu aniversari o del seu sant. Va bé per a tothom, i sobretot per a persones grans o amb problemes de memòria.",
+      lead: "Fes un calendari de paret o de sobretaula per imprimir, amb una foto per a cada mes i la cara de cada familiar el dia del seu aniversari o del seu sant. Per a qualsevol família i per a totes les edats.",
       priv: "Les fotos i les dates no surten del teu ordinador: tot es fa dins del navegador.",
       bExemple: "Mira un exemple", exempleNota: "Un calendari d'una família inventada i dibuixada, per veure com queda abans de començar.",
       pas1: "Família", pas1Text: "Puja una foto de cada persona amb el seu nom («Laia.jpg») i després posa-hi les dates.",
@@ -39,6 +39,7 @@ window.CAL = (function () {
       sobren: n => n + " fotos no han cabut als mesos.",
       wFoto: n => n + ": falta la foto. Hi sortirà la inicial.", wData: n => n + ": no té cap data, i no sortirà als mesos.", wMes: m => "Sense foto: " + m + ".",
       wPetita: m => "La foto de " + m + " té poca resolució per a aquesta mida: pot sortir borrosa.", w29: n => n + " fa els anys el 29 de febrer: aquest any surt el dia 28.",
+      wLletra: c => "Aquests caràcters no sortiran bé al PDF: " + c,
       wMolts: d => d + ": hi ha més de 4 celebracions i només n'hi caben 4.",
       anys: n => n === 1 ? "1 any" : n + " anys",
       fPdf: (a, m) => "Calendari " + a + " (" + m + ").pdf", fDesat: a => "Calendari " + a + " (desat).zip", fModel: "Plantilla calendari.docx",
@@ -49,7 +50,7 @@ window.CAL = (function () {
     },
     es: {
       titol: "Calendario para recordar",
-      lead: "Haz un calendario de pared para imprimir, con una foto para cada mes y la cara de cada familiar el día de su cumpleaños o de su santo. Va bien para todo el mundo, y sobre todo para personas mayores o con problemas de memoria.",
+      lead: "Haz un calendario de pared o de sobremesa para imprimir, con una foto para cada mes y la cara de cada familiar el día de su cumpleaños o de su santo. Para cualquier familia y para todas las edades.",
       priv: "Las fotos y las fechas no salen de tu ordenador: todo se hace dentro del navegador.",
       bExemple: "Mira un ejemplo", exempleNota: "Un calendario de una familia inventada y dibujada, para ver cómo queda antes de empezar.",
       pas1: "Familia", pas1Text: "Sube una foto de cada persona con su nombre («Lucía.jpg») y después pon las fechas.",
@@ -85,6 +86,7 @@ window.CAL = (function () {
       sobren: n => n + " fotos no han cabido en los meses.",
       wFoto: n => n + ": falta la foto. Saldrá la inicial.", wData: n => n + ": no tiene ninguna fecha, y no saldrá en los meses.", wMes: m => "Sin foto: " + m + ".",
       wPetita: m => "La foto de " + m + " tiene poca resolución para este tamaño: puede salir borrosa.", w29: n => n + " cumple años el 29 de febrero: este año sale el día 28.",
+      wLletra: c => "Estos caracteres no saldrán bien en el PDF: " + c,
       wMolts: d => d + ": hay más de 4 celebraciones y solo caben 4.",
       anys: n => n === 1 ? "1 año" : n + " años",
       fPdf: (a, m) => "Calendario " + a + " (" + m + ").pdf", fDesat: a => "Calendario " + a + " (guardado).zip", fModel: "Plantilla calendario.docx",
@@ -95,7 +97,7 @@ window.CAL = (function () {
     },
     en: {
       titol: "Calendar to remember",
-      lead: "Make a wall calendar to print, with a photo for each month and each relative's face on their birthday or name day. Good for everyone, and especially for older people or people with memory problems.",
+      lead: "Make a wall or desk calendar to print, with a photo for each month and each relative's face on their birthday or name day. For any family and for all ages.",
       priv: "Photos and dates never leave your computer: everything happens inside the browser.",
       bExemple: "See an example", exempleNota: "A calendar of a made-up, illustrated family, to see how it looks before you start.",
       pas1: "Family", pas1Text: "Upload one photo per person, named after them (“Lucy.jpg”), then fill in the dates.",
@@ -131,6 +133,7 @@ window.CAL = (function () {
       sobren: n => n + " photos did not fit in the months.",
       wFoto: n => n + ": no photo. The initial will be shown.", wData: n => n + ": no dates, so they will not appear in the months.", wMes: m => "No photo: " + m + ".",
       wPetita: m => "The photo for " + m + " has a low resolution for this size: it may look blurry.", w29: n => n + "'s birthday is on 29 February: this year it is shown on the 28th.",
+      wLletra: c => "These characters will not print correctly in the PDF: " + c,
       wMolts: d => d + ": there are more than 4 celebrations and only 4 fit.",
       anys: n => "turns " + n,
       fPdf: (a, m) => "Calendar " + a + " (" + m + ").pdf", fDesat: a => "Calendar " + a + " (saved).zip", fModel: "Calendar template.docx",
