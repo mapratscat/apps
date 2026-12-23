@@ -29,11 +29,18 @@ window.comptador = (function () {
     });
   }
 
-  /* Promesa amb el nombre de visites d'una pàgina, o null si no es pot saber */
+  /* GoatCounter desa cada resposta fins a 4 hores i el número quedava antiquat. Amb una data d'inici
+     diferent cada 15 minuts (sempre molt anterior a la primera visita) en dona una de recent. */
+  function inici() {
+    var tram = Math.floor(Date.now() / 9e5) % 3000;
+    return new Date(Date.UTC(2010, 0, 1 + tram)).toISOString().slice(0, 10);
+  }
+
+  /* Promesa amb el nombre de visites d'una pàgina (0 si encara no en té), o null si no es pot saber */
   function llegeix(adreca) {
-    return fetch(SERVEI + "/counter/" + encodeURIComponent(ruta(adreca)) + ".json")
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { return j && parseInt(String(j.count).replace(/\D/g, ""), 10) || null; })
+    return fetch(SERVEI + "/counter/" + encodeURIComponent(ruta(adreca)) + ".json?start=" + inici())
+      .then(function (r) { return r.ok || r.status === 404 ? r.json() : null; })
+      .then(function (j) { var n = j ? parseInt(String(j.count).replace(/\D/g, ""), 10) : NaN; return isNaN(n) ? null : n; })
       .catch(function () { return null; });
   }
 

@@ -33,7 +33,8 @@
   s.src = "../comptador.js";
   s.onload = function () {
     comptador.compta();
-    comptador.llegeix().then(function (n) { visites = n; if (n) pinta(); });
+    /* com a mínim, 1: la visita que es fa ara */
+    comptador.llegeix().then(function (n) { if (n !== null) { visites = Math.max(n, 1); pinta(); } });
   };
   document.head.appendChild(s);
   /* si l'aplicació canvia d'idioma (p. ex. l'Àlbum per recordar), el peu també */
