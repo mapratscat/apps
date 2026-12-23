@@ -57,6 +57,7 @@ details{font-size:15px}summary{cursor:pointer;color:var(--blue);min-height:32px}
 #view{width:min(100%,620px)}
 #view>svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 /* l'espiral només es dibuixa a la pantalla */
+.banda{text-align:center;color:var(--soft);font-size:15px;margin:0 0 14px}svg+.banda{margin-top:18px}
 .espiral{position:relative;z-index:1;height:20px;margin:-10px 3%;background:repeating-linear-gradient(90deg,transparent 0 9px,#6b7280 9px 12px,transparent 12px 18px);border-radius:4px}
 .warns{max-width:820px;margin:16px auto 0;display:grid;gap:6px}
 .warn{background:var(--warnBg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:15px}
@@ -121,8 +122,9 @@ dialog input[type=range]{width:100%;min-height:36px}
     </section>
     <section class="step"><h2><span class="n">3</span><span data-i="pas3"></span></h2>
       <label class="lab"><span data-i="lAny"></span><input id="cAny" type="number" min="1900" max="2200" step="1"></label>
-      <label class="lab"><span data-i="lModel"></span><select id="cModel"><option value="dalt" data-i="mDalt"></option><option value="mig" data-i="mMig"></option></select></label>
-      <label class="lab"><span data-i="lMida"></span><select id="cMida"><option value="a3"></option><option value="a4"></option><option value="a5"></option></select></label>
+      <label class="lab"><span data-i="lLloc"></span><select id="cLloc"><option value="paret" data-i="lParet"></option><option value="taula" data-i="lTaula"></option></select></label>
+      <label class="lab"><span data-i="lModel"></span><select id="cModel"></select></label>
+      <label class="lab" id="lMida"><span data-i="lMida"></span><select id="cMida"><option value="a3"></option><option value="a4"></option><option value="a5"></option></select></label>
       <label class="lab"><span data-i="lInici"></span><select id="cInici"><option value="dl" data-i="iniciDl"></option><option value="dg" data-i="iniciDg"></option></select></label>
       <label class="chk"><input id="cEdat" type="checkbox" checked><span data-i="cEdat"></span></label>
       <label class="chk"><input id="cParentiu" type="checkbox" checked><span data-i="cParentiu"></span></label>
@@ -179,6 +181,8 @@ const ara=new Date();
 let nid=1;
 const buit=()=>({any:ara.getFullYear()+(ara.getMonth()>=7?1:0),persones:[],mesos:Array.from({length:13},()=>({foto:null,enq:null,peu:''})),
   titol:'',subtitol:'',mida:'a3',model:'dalt',edat:true,parentiu:true,zona:'cat',inici:null,treuts:[],locals:[]});
+/* models: de paret (espiral a dalt / al mig) i de sobretaula (foto i mes de costat / un a cada banda) */
+const MODELS={paret:['dalt','mig'],taula:['costat','dues']},lloc=()=>MODELS.taula.includes(S.model)?'taula':'paret';
 const opcions=v=>({any:v.any,mida:v.mida,model:v.model,edat:v.edat,parentiu:v.parentiu,zona:v.zona,inici:v.inici});
 let S=buit(),full=0,exemple=false,brut=false;
 
@@ -231,7 +235,7 @@ const traspas=y=>new Date(y,1,29).getMonth()===1;
 function festiusActius(){return[...CAL.festius(S.any,S.zona,LANG).filter(f=>!S.treuts.includes(f.id)),...S.locals]}
 function celebracions(m){const o={};const posa=(d,e)=>(o[d]=o[d]||[]).push(e);
   for(const p of S.persones){
-    if(p.aniv.d&&p.aniv.m===m){const d=m===2&&p.aniv.d===29&&!traspas(S.any)?28:p.aniv.d,e=p.aniv.y?S.any-p.aniv.y:0;posa(d,{p,ico:'pastis',edat:S.edat&&e>0?e:0})}
+    if(p.aniv.d&&p.aniv.m===m){const d=m===2&&p.aniv.d===29&&!traspas(S.any)?28:p.aniv.d,e=p.aniv.y?S.any-p.aniv.y:0;posa(d,{p,ico:'pastis',edat:S.edat&&S.model!=='costat'&&e>0?e:0})}
     if(p.sant.d&&p.sant.m===m){const d=m===2&&p.sant.d===29&&!traspas(S.any)?28:p.sant.d;posa(d,{p,ico:'angel',edat:0})}}
   return o}
 
@@ -249,20 +253,24 @@ function fotoGran(E,m,x,y,w,h){
   if(!m.foto){E.push({k:'rect',x,y,w,h,c:'#eef1f6'});return}
   if(m.enq.sencera){const s=Math.min(w/m.foto.w,h/m.foto.h),a=m.foto.w*s,b=m.foto.h*s;E.push({k:'foto',ph:m.foto,q:{x:.5,y:.5,z:1},x:x+(w-a)/2,y:y+(h-b)/2,w:a,h:b,gran:1})}
   else E.push({k:'foto',ph:m.foto,q:m.enq,x,y,w,h,gran:1})}
-/* Dos models. «dalt»: fulls verticals, foto i mes al mateix full. «mig»: fulls apaïsats a dues cares; obert, la foto queda a dalt i el mes a sota.
+/* Quatre models. «dalt»: fulls verticals, foto i mes al mateix full. «mig»: fulls apaïsats a dues cares; obert, la foto queda a dalt i el mes a sota.
+   «costat» i «dues» (sobretaula): fulls apaïsats amb l'espiral a dalt; foto i mes de costat, o un mes per davant i la seva foto per darrere.
    LV: marge de la vora lliure al model «mig», on va el forat per penjar-lo. */
 const WM=297,HM=210,MM=10,LV=12;
-const esMig=()=>S.model==='mig';
+const esMig=()=>S.model==='mig',apaisat=()=>S.model!=='dalt';
 function caixaFoto(i){ // on va la foto gran: [x, y, amplada, alçada]
-  if(!esMig())return[MX,DALT,W-2*MX,i?FH:altPortada()];
+  if(!apaisat())return[MX,DALT,W-2*MX,i?FH:altPortada()];
   if(!i)return[MM,DALT,180,alPortada().length?135:HM-DALT-LV];
-  return[MM,LV,WM-2*MM,HM-LV-DALT-(S.mesos[i].peu?9:0)]}
-/* cares impreses, en l'ordre del PDF. Al model «mig», el dors de cada full és la foto del mes que ve a continuació. */
+  if(S.model==='costat')return[MM,DALT,110,136];
+  return[MM,esMig()?LV:DALT,WM-2*MM,HM-LV-DALT-(S.mesos[i].peu?9:0)]}
+/* cares impreses, en l'ordre del PDF. Als models a doble cara, el dors de cada full és la foto del mes que ve a continuació. */
 function cares(){const v=E=>({E,w:W,h:H}),a=E=>({E,w:WM,h:HM});
-  if(!esMig())return Array.from({length:13},(_,i)=>v(i?dissenyaMes(i):dissenyaPortada()));
+  if(!apaisat())return Array.from({length:13},(_,i)=>v(i?dissenyaMes(i):dissenyaPortada()));
+  if(S.model==='costat')return Array.from({length:13},(_,i)=>a(i?mesCostat(i):portadaMig()));
   const r=[a(portadaMig())];for(let m=1;m<=12;m++)r.push(a(fotoMig(m)),a(mesMig(m)));r.push(a([]));return r}
-function visibles(i){const v=E=>({E,w:W,h:H}),a=E=>({E,w:WM,h:HM}); // el que es veu amb el calendari penjat
-  return esMig()?i?[a(fotoMig(i)),a(mesMig(i))]:[a(portadaMig())]:[v(i?dissenyaMes(i):dissenyaPortada())]}
+function visibles(i){if(i&&S.model==='dues')return[{E:mesMig(i),w:WM,h:HM},{E:fotoMig(i),w:WM,h:HM}];if(i&&S.model==='costat')return[{E:mesCostat(i),w:WM,h:HM}];
+  const v=E=>({E,w:W,h:H}),a=E=>({E,w:WM,h:HM}); // el que es veu amb el calendari muntat
+  return apaisat()?i?[a(fotoMig(i)),a(mesMig(i))]:[a(portadaMig())]:[v(i?dissenyaMes(i):dissenyaPortada())]}
 function portadaMig(){const E=[],g=alPortada(),[x,y,w,h]=caixaFoto(0);fotoGran(E,S.mesos[0],x,y,w,h);
   const tx=x+w+6,tw=WM-MM-tx,s=S.titol||t('titolDef',S.any);let pt=48;const cap=()=>{const l=linies(s,tw,pt,99,1);return l.length<=4&&s.split(/\s+/).every(p=>ample(p,pt,1)<=tw)};while(pt>14&&!cap())pt-=1;
   const l=linies(s,tw,pt,4,1),sub=S.subtitol?linies(S.subtitol,tw,20,3):[],lh=mm(pt)*1.12,tot=l.length*lh+(sub.length?6+sub.length*8.5:0);let yy=y+(h-tot)/2+mm(pt)*.8;
@@ -282,16 +290,21 @@ function dissenyaPortada(){const E=[],g=alPortada(),h=altPortada();fotoGran(E,S.
 function dissenyaMes(m){const E=[],M=S.mesos[m];fotoGran(E,M,...caixaFoto(m));let y=DALT+FH;
   if(M.peu){const p=encaixa(M.peu,W-2*MX,16,9);y+=7;E.push(txt(p.s,W/2,y,p.pt,{c:GRIS,a:'center'}))}
   graella(E,m,y+13,{w:W,mx:MX,fi:H-BAIX,k:1});return E}
+/* sobretaula: a l'esquerra la foto i el nom del mes; a la dreta, els dies a tota l'alçada */
+function mesCostat(m){const E=[],M=S.mesos[m],c=caixaFoto(m),cx=c[0]+c[2]/2;fotoGran(E,M,...c);let y=c[1]+c[3];
+  if(M.peu){const p=encaixa(M.peu,c[2],17,9);E.push(txt(p.s,cx,y+7.5,p.pt,{c:GRIS,a:'center'}))}
+  const n=encaixa(maj(t('mesos')[m-1]),c[2],46,20,1);E.push(txt(n.s,cx,y+27,n.pt,{b:1,c:BLAU,a:'center'}));E.push(txt(String(S.any),cx,y+41,30,{c:GRIS,a:'center'}));
+  graella(E,m,DALT,{w:WM,mx:MM,x0:c[0]+c[2]+5,fi:HM-LV,k:.95,nu:1});return E}
 /* nom del mes i graella de dies; k és l'escala del contingut de les caselles */
-function graella(E,m,y,g){E.push(txt(maj(t('mesos')[m-1]),g.mx,y,38,{b:1,c:BLAU}));E.push(txt(String(S.any),g.w-g.mx,y,30,{c:GRIS,a:'right'}));
-  y+=3.5;const cw=(g.w-2*g.mx)/7,hd=7;E.push({k:'rect',x:g.mx,y,w:g.w-2*g.mx,h:hd,c:BLAU});
+function graella(E,m,y,g){const x0=g.x0||g.mx,am=g.w-g.mx-x0;if(!g.nu){E.push(txt(maj(t('mesos')[m-1]),g.mx,y,38,{b:1,c:BLAU}));E.push(txt(String(S.any),g.w-g.mx,y,30,{c:GRIS,a:'right'}));
+  y+=3.5}const cw=am/7,hd=7;E.push({k:'rect',x:x0,y,w:am,h:hd,c:BLAU});
   const dg=enDiumenge(),dies=dg?[t('dies')[6],...t('dies').slice(0,6)]:t('dies'),colDg=dg?0:6;
-  dies.forEach((d,j)=>{const p=encaixa(maj(d),cw-2,12.5*Math.min(g.k,1.12),7,1);E.push(txt(p.s,g.mx+cw*(j+.5),y+5,p.pt,{b:1,c:'#ffffff',a:'center'}))});
+  dies.forEach((d,j)=>{const p=encaixa(maj(d),cw-2,12.5*Math.min(g.k,1.12),7,1);E.push(txt(p.s,x0+cw*(j+.5),y+5,p.pt,{b:1,c:'#ffffff',a:'center'}))});
   y+=hd;const primer=(new Date(S.any,m-1,1).getDay()+(dg?0:6))%7,nd=new Date(S.any,m,0).getDate(),files=Math.ceil((primer+nd)/7);
   const cel=celebracions(m),fes={};festiusActius().filter(f=>f.m===m).forEach(f=>fes[f.d]=fes[f.d]?fes[f.d]+' · '+f.nom:f.nom);
   /* les setmanes amb alguna celebració són més altes, perquè les cares es vegin bé */
   const pes=Array.from({length:files},(_,f)=>Object.keys(cel).some(d=>Math.floor((+d+primer-1)/7)===f)?1.4:1),uni=(g.fi-y)/pes.reduce((a,b)=>a+b),tops=[y];pes.forEach((p,f)=>tops.push(tops[f]+p*uni));
-  for(let c=0;c<files*7;c++){const fi=Math.floor(c/7),ch=pes[fi]*uni,d=c-primer+1,x=g.mx+(c%7)*cw,cy=tops[fi],ok=d>=1&&d<=nd,ev=ok&&cel[d]?cel[d].slice(0,4):[];
+  for(let c=0;c<files*7;c++){const fi=Math.floor(c/7),ch=pes[fi]*uni,d=c-primer+1,x=x0+(c%7)*cw,cy=tops[fi],ok=d>=1&&d<=nd,ev=ok&&cel[d]?cel[d].slice(0,4):[];
     E.push({k:'rect',x,y:cy,w:cw,h:ch,c:!ok?'#f3f2ef':ev.length?(ev.some(e=>e.ico==='pastis')?'#fdf0dc':'#e9f1fb'):'#ffffff',v:'#aab3c0'});
     if(ok){const C=[],k=g.k;casella(C,d,0,0,cw/k,ch/k,ev,fes[d],c%7===colDg||!!fes[d]);
       C.forEach(e=>{e.x=x+e.x*k;e.y=cy+e.y*k;for(const p of['w','h','r','pt','g'])if(typeof e[p]==='number')e[p]*=k;E.push(e)})}}}
@@ -301,7 +314,7 @@ function casella(E,d,x,y,w,h,ev,fes,vermell){const n=ev.length;
   E.push(txt(String(d),x+1.6,y+7.2,22,{b:1,c:vermell?VERM:TINTA}));
   if(!n){if(fes){const l=linies(fes,w-3,9,3);l.forEach((s,i)=>{const p=encaixa(s,w-3,9,6);E.push(txt(p.s,x+w/2,y+h-2-(l.length-1-i)*3.6,p.pt,{c:VERM,a:'center'}))})}return}
   const nx=x+1.6+ample(String(d),22,1)+1;
-  if(n===1){const e=ev[0],par=S.parentiu?e.p.parentiu.split(',')[0].trim():'',peu=8.2;
+  if(n===1){const e=ev[0],par=S.parentiu&&S.model!=='costat'?e.p.parentiu.split(',')[0].trim():'',peu=8.2;
     /* amb prou alçada, la cara va centrada sota el número; si no, al costat */
     const rs=Math.min((y+h-peu-.6-y-1.2)/2,(w-12.4)/2),rc=Math.min((h-8.2-peu-.6)/2,w/2-1),sota=rc>=rs*.85,r=sota?rc:rs,cx=sota?x+w/2:x+w-1.2-r;
     cara(E,e.p,cx,sota?y+8.2+r:y+1.2+r,r);
@@ -328,8 +341,9 @@ function svgEl(e){const f=n=>+n.toFixed(3);
   const c=retall(e.ph,e.q,e.w/e.h),id='c'+nclip++,iw=e.w/c.fw,ih=e.h/c.fh;
   return`<clipPath id="${id}">${e.rodo?`<circle cx="${f(e.x+e.w/2)}" cy="${f(e.y+e.h/2)}" r="${f(e.w/2)}"/>`:`<rect x="${f(e.x)}" y="${f(e.y)}" width="${f(e.w)}" height="${f(e.h)}"/>`}</clipPath><image href="${e.ph.url}" x="${f(e.x-c.fx*iw)}" y="${f(e.y-c.fy*ih)}" width="${f(iw)}" height="${f(ih)}" preserveAspectRatio="none" clip-path="url(#${id})"/>`}
 const svg=(E,vb,cls='',al='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${cls}" font-family="Helvetica,Arial,sans-serif" ${al?`role="img" aria-label="${esc(al)}"`:'aria-hidden="true"'}>${E.map(svgEl).join('')}</svg>`;
-function vista(){$('view').innerHTML='<div class="espiral"></div>'+visibles(full).map(p=>svg(p.E,`0 0 ${p.w} ${p.h}`,'',maj(nomFull(full))+' '+S.any)).join('<div class="espiral"></div>');
-  if(esMig()&&full)$('view').firstElementChild.remove();
+function vista(){const esp='<div class="espiral"></div>',vs=visibles(full).map(p=>svg(p.E,`0 0 ${p.w} ${p.h}`,'',maj(nomFull(full))+' '+S.any));
+  $('view').innerHTML=S.model==='dues'&&full?vs.map((s,i)=>`<p class="banda">${esc(t(i?'bandaFoto':'bandaMes'))}</p>${esp}${s}`).join(''):(esMig()&&full?'':esp)+vs.join(esp);
+
   $('tabs').innerHTML=Array.from({length:13},(_,i)=>`<button type="button" data-full="${i}" aria-pressed="${i===full}">${esc(maj(nomFull(i)))}</button>`).join('');
   $('bAnt').disabled=full===0;$('bSeg').disabled=full===12}
 const vesA=i=>{full=Math.max(0,Math.min(12,i));vista()};
@@ -338,7 +352,7 @@ const vesA=i=>{full=Math.max(0,Math.min(12,i));vista()};
 function avisos(){const w=[],buits=[];
   S.persones.forEach(p=>{const n=p.nom||t('nom');if(!p.foto)w.push(t('wFoto',n));if(!p.aniv.d&&!p.sant.d)w.push(t('wData',n));if(p.aniv.d===29&&p.aniv.m===2&&!traspas(S.any))w.push(t('w29',n))});
   const u=MIDES[S.mida]/W;
-  S.mesos.forEach((m,i)=>{if(!m.foto){buits.push(nomFull(i));return}const e=visibles(i)[0].E.find(x=>x.gran),c=retall(e.ph,e.q,e.w/e.h);if(c.fw*e.ph.w/(e.w*u/25.4)<110)w.push(t('wPetita',nomFull(i)));
+  S.mesos.forEach((m,i)=>{if(!m.foto){buits.push(nomFull(i));return}const e=visibles(i).flatMap(p=>p.E).find(x=>x.gran),c=retall(e.ph,e.q,e.w/e.h);if(c.fw*e.ph.w/(e.w*u/25.4)<110)w.push(t('wPetita',nomFull(i)));
     });
   for(let m=1;m<=12;m++){const c=celebracions(m);for(const d in c)if(c[d].length>4)w.push(t('wMolts',dataTxt({d:+d,m})))}
   if(buits.length&&buits.length<13)w.push(t('wMes',buits.join(', ')));
@@ -359,7 +373,9 @@ function edMesos(){$('mesos').innerHTML=S.mesos.map((m,i)=>{const E=[],[,,tw,th]
   <div class="acts"><label class="btn"><span>${esc(t(m.foto?'canvia':'foto'))}</span><input type="file" accept="image/*" data-foto></label>${m.foto?`<button type="button" data-enq>${esc(t('enquadra'))}</button><button type="button" data-treu>${esc(t('treu'))}</button>`:''}</div>${i?`<input type="text" data-peu value="${esc(m.peu)}" placeholder="${esc(t('peuPh'))}" aria-label="${esc(t('peuPh'))}">`:''}</div>`}).join('')}
 function edFestius(){$('fest').innerHTML=CAL.festius(S.any,S.zona,LANG).map(f=>`<label class="chk"><input type="checkbox" data-f="${f.id}"${S.treuts.includes(f.id)?'':' checked'}><span>${esc(f.nom)} · ${esc(dataTxt(f))}</span></label>`).join('')
   +S.locals.map((f,i)=>`<div class="chk"><span>${esc(f.nom)} · ${esc(dataTxt(f))}</span><button type="button" data-local="${i}" aria-label="${esc(t('treu')+' '+f.nom)}">✕</button></div>`).join('')}
-function valors(){$('cModel').value=S.model;for(const o of $('cMida').options)o.textContent=t(o.value+(esMig()?'m':''));$('pas4').textContent=t(esMig()?'pas4Mig':'pas4Text');$('cAny').value=S.any;$('cMida').value=S.mida;$('cEdat').checked=S.edat;$('cParentiu').checked=S.parentiu;$('cZona').value=S.zona;$('cInici').value=enDiumenge()?'dg':'dl';$('cTitol').value=S.titol;$('cTitol').placeholder=t('titolDef',S.any);$('cSubtitol').value=S.subtitol}
+function valors(){const taula=lloc()==='taula',K={dalt:'Dalt',mig:'Mig',costat:'Costat',dues:'Dues'};$('cLloc').value=lloc();$('cModel').innerHTML=MODELS[lloc()].map(m=>`<option value="${m}">${esc(t('m'+K[m]))}</option>`).join('');$('cModel').value=S.model;$('lMida').hidden=taula;
+  $('cEdat').disabled=$('cParentiu').disabled=S.model==='costat';
+  for(const o of $('cMida').options)o.textContent=t(o.value+(esMig()?'m':''));$('pas4').textContent=t('pas4'+K[S.model]);$('cAny').value=S.any;$('cMida').value=S.mida;$('cEdat').checked=S.edat;$('cParentiu').checked=S.parentiu;$('cZona').value=S.zona;$('cInici').value=enDiumenge()?'dg':'dl';$('cTitol').value=S.titol;$('cTitol').placeholder=t('titolDef',S.any);$('cSubtitol').value=S.subtitol}
 function refresca(){vista();avisos()}
 function tot(){valors();edGent();edMesos();edFestius();refresca()}
 function canvi(){brut=!exemple;tot()}
@@ -385,7 +401,7 @@ async function mapa(ph,q,wmm,hmm,rodo){const bm=await createImageBitmap(ph.blob)
   if(rodo){x.beginPath();x.arc(w/2,h/2,w/2,0,7);x.clip()}x.imageSmoothingQuality='high';x.drawImage(bm,ph.w*c.fx,ph.h*c.fy,sw,sh,0,0,w,h);bm.close();return k.toDataURL(rodo?'image/png':'image/jpeg',.9)}
 const pngIco={};
 async function icona(n){if(pngIco[n])return pngIco[n];const im=new Image();im.src=uIco[n];await im.decode();const c=document.createElement('canvas');c.width=c.height=300;c.getContext('2d').drawImage(im,0,0,300,300);return pngIco[n]=c.toDataURL('image/png')}
-async function fesPdf(avanca=()=>{}){const u=MIDES[S.mida]/W,fulls=cares(),f=[fulls[0].w*u,fulls[0].h*u],o=esMig()?'landscape':'portrait',doc=new jspdf.jsPDF({unit:'mm',format:f,orientation:o,compress:true}),mides={};
+async function fesPdf(avanca=()=>{}){const u=MIDES[S.mida]/W,fulls=cares(),f=[fulls[0].w*u,fulls[0].h*u],o=apaisat()?'landscape':'portrait',doc=new jspdf.jsPDF({unit:'mm',format:f,orientation:o,compress:true}),mides={};
   /* cada cara s'incrusta una sola vegada, a la mida més gran en què surt */
   fulls.flatMap(p=>p.E).forEach(e=>{if(e.rodo)mides[e.id]=Math.max(mides[e.id]||0,e.w*u)});const fetes={};
   for(let i=0;i<fulls.length;i++){if(i)doc.addPage(f,o);
@@ -401,7 +417,7 @@ async function fesPdf(avanca=()=>{}){const u=MIDES[S.mida]/W,fulls=cares(),f=[fu
   return doc.output('blob')}
 function baixa(nom,blob){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);missatge(t('desat',nom))}
 $('bPdf').addEventListener('click',async()=>{const b=$('bPdf');b.disabled=true;missatge(t('fentPdf'));$('prog').hidden=false;
-  try{baixa(t('fPdf',S.any,S.mida.toUpperCase()+', '+t(esMig()?'mMigCurt':'mDaltCurt')),await fesPdf(v=>$('prog').firstElementChild.style.width=v*100+'%'))}catch(e){missatge(t('errPdf',e.message))}
+  try{baixa(t('fPdf',S.any,S.mida.toUpperCase()+', '+t({dalt:'mDaltCurt',mig:'mMigCurt',costat:'mCostatCurt',dues:'mDuesCurt'}[S.model])),await fesPdf(v=>$('prog').firstElementChild.style.width=v*100+'%'))}catch(e){missatge(t('errPdf',e.message))}
   finally{b.disabled=false;$('prog').hidden=true}});
 
 /* ---------- desar i obrir (zip amb les dades i les fotos) ---------- */
@@ -411,7 +427,7 @@ async function empaqueta(){const z=new JSZip(),d=structuredClone({...S,persones:
 async function desempaqueta(file){const z=await JSZip.loadAsync(file),j=JSON.parse(await z.file('calendari.json').async('string'));if(j.app!=='calendari-per-recordar')throw 0;
   const b=buit(),d=j.dades,n=v=>Math.max(0,Math.floor(+v)||0),dia=x=>x&&CAL.valida(n(x.d),n(x.m))?{d:n(x.d),m:n(x.m)}:{d:0,m:0},enq=(q,o)=>({...o,x:+q?.x||0,y:+q?.y||0,z:Math.min(6,Math.max(1,+q?.z||1)),sencera:!!q?.sencera});
   const obre=async(nom,max)=>{const f=z.file(nom);return f?llegeixFoto(new Blob([await f.async('blob')],{type:'image/jpeg'}),max):null};
-  const nou={...b,any:n(d.any)||b.any,mida:MIDES[d.mida]?d.mida:'a3',model:d.model==='mig'?'mig':'dalt',edat:!!d.edat,parentiu:!!d.parentiu,zona:['cat','esp','cap'].includes(d.zona)?d.zona:'cat',inici:['dl','dg'].includes(d.inici)?d.inici:null,titol:String(d.titol||''),subtitol:String(d.subtitol||''),
+  const nou={...b,any:n(d.any)||b.any,mida:MIDES[d.mida]?d.mida:'a3',model:Object.values(MODELS).flat().includes(d.model)?d.model:'dalt',edat:!!d.edat,parentiu:!!d.parentiu,zona:['cat','esp','cap'].includes(d.zona)?d.zona:'cat',inici:['dl','dg'].includes(d.inici)?d.inici:null,titol:String(d.titol||''),subtitol:String(d.subtitol||''),
     treuts:(d.treuts||[]).map(String),locals:(d.locals||[]).filter(f=>CAL.valida(+f.d,+f.m)).map(f=>({d:+f.d,m:+f.m,nom:String(f.nom)}))};
   nou.persones=await Promise.all((d.persones||[]).map(async(p,i)=>({...persona(String(p.nom||'')),num:n(p.num)||null,parentiu:String(p.parentiu||''),aniv:{...dia(p.aniv),y:n(p.aniv?.y)||null},sant:dia(p.sant),santAuto:!!p.santAuto,enq:enq(p.enq,ENQP()),foto:await obre(`persones/${i}.jpg`,MAXP)})));
   for(let i=0;i<13;i++){const m=(d.mesos||[])[i]||{},f=await obre(`mesos/${i}.jpg`,MAXM);nou.mesos[i]={foto:f,enq:f?enq(m.enq,ENQM()):null,peu:String(m.peu||'')}}
@@ -462,7 +478,10 @@ $('iMesos').addEventListener('change',e=>{const f=[...e.target.files];e.target.v
 document.querySelectorAll('[data-afegeix]').forEach(b=>b.addEventListener('click',()=>{surtExemple();S.persones.push(persona());canvi();const i=[...document.querySelectorAll('[data-c=nom]')].pop();i.scrollIntoView({block:'center'});i.focus()}));
 $('cAny').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=1900&&v<=2200)S.any=v;valors();edFestius();tard()});
 /* obert, el model «mig» fa el doble d'alt: l'A4 obert ja és un A3 */
-$('cModel').addEventListener('change',e=>{S.model=e.target.value;if(esMig()&&S.mida==='a3')S.mida='a4';else if(!esMig()&&S.mida==='a4')S.mida='a3';canvi()});
+function posaModel(m){const d=lloc();S.model=m;const a=lloc();
+  if(a==='taula')S.mida='a5';else if(d==='taula')S.mida=esMig()?'a4':'a3';else if(esMig()&&S.mida==='a3')S.mida='a4';else if(!esMig()&&S.mida==='a4')S.mida='a3';canvi()}
+$('cModel').addEventListener('change',e=>posaModel(e.target.value));
+$('cLloc').addEventListener('change',e=>posaModel(MODELS[e.target.value][0]));
 $('cMida').addEventListener('change',e=>{S.mida=e.target.value;tard()});
 $('cInici').addEventListener('change',e=>{S.inici=e.target.value;tard()});
 $('cZona').addEventListener('change',e=>{S.zona=e.target.value;edFestius();tard()});
