@@ -4,6 +4,7 @@ Eina web per fer un calendari de paret familiar per imprimir, germana de l'[Àlb
 
 - un full per mes, amb la foto a dalt i el mes a sota, i una portada;
 - el dia de l'**aniversari** d'algú hi surt la seva cara amb un **pastís**, i el dia del seu **sant**, amb un **angelet**;
+- una **frase per pensar** cada mes, automàtica (36, originals) o escrita per l'usuari;
 - festius de Catalunya o d'Espanya ja marcats; se'n poden treure i afegir-hi els locals.
 
 En **català, castellà i anglès** (també `?lang=ca|es|en`).

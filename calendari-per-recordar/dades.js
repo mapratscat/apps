@@ -18,6 +18,7 @@ window.CAL = (function () {
       a3m: "Molt gran (fulls A3; obert, 42 × 59,4 cm)", a4m: "Gran, de cuina (fulls A4; obert, 29,7 × 42 cm)", a5m: "Petit (fulls A5; obert, 21 × 29,7 cm)",
       pas4Mig: "13 fulls apaïsats a doble cara, girant per la vora llarga. L'espiral va a la vora llarga, i el forat per penjar-lo, al centre de la vora oposada.",
       lInici: "La setmana comença en", iniciDl: "Dilluns", iniciDg: "Diumenge",
+      cFrases: "Una frase per pensar cada mes", fraseLab: "Frase del mes", frasePh: "Escriu-hi la teva frase", altra: "Una altra frase",
       cEdat: "Mostra els anys que fa cadascú", cParentiu: "Mostra el parentiu",
       pas4: "PDF", pas4Dalt: "13 fulls impresos per una cara, amb l'espiral a dalt.", bPdf: "Descarrega el PDF", bDesa: "Desa el calendari", bObre: "Obre un calendari desat",
       desaNota: "Desa'l per continuar un altre dia o per fer el de l'any vinent.",
@@ -63,6 +64,7 @@ window.CAL = (function () {
       a3m: "Muy grande (hojas A3; abierto, 42 × 59,4 cm)", a4m: "Grande, de cocina (hojas A4; abierto, 29,7 × 42 cm)", a5m: "Pequeño (hojas A5; abierto, 21 × 29,7 cm)",
       pas4Mig: "13 hojas apaisadas a doble cara, girando por el borde largo. La espiral va en el borde largo, y el agujero para colgarlo, en el centro del borde opuesto.",
       lInici: "La semana empieza en", iniciDl: "Lunes", iniciDg: "Domingo",
+      cFrases: "Una frase para pensar cada mes", fraseLab: "Frase del mes", frasePh: "Escribe tu frase", altra: "Otra frase",
       cEdat: "Muestra los años que cumple cada uno", cParentiu: "Muestra el parentesco",
       pas4: "PDF", pas4Dalt: "13 hojas impresas por una cara, con la espiral arriba.", bPdf: "Descarga el PDF", bDesa: "Guarda el calendario", bObre: "Abre un calendario guardado",
       desaNota: "Guárdalo para seguir otro día o para hacer el del año que viene.",
@@ -108,6 +110,7 @@ window.CAL = (function () {
       a3m: "Extra large (A3 sheets; open, 42 × 59.4 cm)", a4m: "Large, for the kitchen (A4 sheets; open, 29.7 × 42 cm)", a5m: "Small (A5 sheets; open, 21 × 29.7 cm)",
       pas4Mig: "13 landscape sheets printed on both sides, flipped on the long edge. The spiral goes along the long edge, and the hanging hole in the centre of the opposite edge.",
       lInici: "Week starts on", iniciDl: "Monday", iniciDg: "Sunday",
+      cFrases: "A thought for each month", fraseLab: "Thought of the month", frasePh: "Write your own", altra: "Another one",
       cEdat: "Show how old each person turns", cParentiu: "Show the relationship",
       pas4: "PDF", pas4Dalt: "13 sheets printed on one side, spiral-bound at the top.", bPdf: "Download the PDF", bDesa: "Save the calendar", bObre: "Open a saved calendar",
       desaNota: "Save it to continue another day, or to make next year's.",
@@ -303,6 +306,119 @@ window.CAL = (function () {
     return p.length && Object.prototype.hasOwnProperty.call(SANTS, p[0]) ? SANTS[p[0]] : [];
   }
 
+  /* ---------- frases per pensar: tres per mes, originals, alineades en els tres idiomes ---------- */
+  const FRASES = {
+    ca: `Un any nou és una pàgina en blanc: què hi voldries escriure?
+No cal fer-ho tot avui. N'hi ha prou amb començar.
+El fred de fora fa més dolça la companyia de dins.
+Estimar també és seure una estona al costat d'algú.
+A qui faries somriure avui amb una trucada?
+Les coses petites, fetes amb afecte, es fan grans.
+Tot el que floreix ha necessitat temps.
+Què ha brotat dins teu aquest hivern?
+Obre la finestra: el dia també t'espera a tu.
+Un llibre, una rosa, una conversa: què regalaries avui?
+Després de la pluja, la terra fa més bona olor.
+Escoltar bé algú és una manera de dir-li que l'estimes.
+Atura't un moment: quina cosa bonica tens a prop?
+Cuidar un jardí i cuidar una amistat s'assemblen molt.
+Dona les gràcies a algú que no s'ho esperi.
+La llum més llarga de l'any també és per a tu.
+Quin record d'estiu et fa somriure encara?
+Compartir taula és una de les formes més antigues d'estimar.
+Descansar no és perdre el temps: és recuperar-lo.
+A l'ombra d'un arbre, les presses semblen més petites.
+Quina cosa t'agradaria fer per primera vegada?
+Mira el cel una estona: no cal res més.
+El millor del viatge sovint és amb qui el fas.
+Una bona conversa no té mai pressa.
+Sempre s'és a temps d'aprendre una cosa nova.
+Què t'agradaria ensenyar a algú més jove?
+Cada dia és una petita oportunitat de tornar a començar.
+Els arbres ens ensenyen que deixar anar també és bonic.
+Què pots deixar anar avui per caminar més lleuger?
+Les mans que han treballat molt expliquen moltes històries.
+Les persones que hem estimat continuen caminant amb nosaltres.
+Una manta, una sopa calenta i algú amb qui parlar: quina riquesa.
+Quina història de família no t'agradaria que es perdés?
+El millor regal és el temps que passem junts.
+De tot el que has viscut aquest any, què guardaries?
+Encén un llum: sempre hi ha algú que el veurà de lluny.`,
+    es: `Un año nuevo es una página en blanco: ¿qué querrías escribir en ella?
+No hace falta hacerlo todo hoy. Basta con empezar.
+El frío de fuera hace más dulce la compañía de dentro.
+Querer también es sentarse un rato al lado de alguien.
+¿A quién harías sonreír hoy con una llamada?
+Las cosas pequeñas, hechas con cariño, se hacen grandes.
+Todo lo que florece ha necesitado tiempo.
+¿Qué ha brotado dentro de ti este invierno?
+Abre la ventana: el día también te espera a ti.
+Un libro, una rosa, una conversación: ¿qué regalarías hoy?
+Después de la lluvia, la tierra huele mejor.
+Escuchar bien a alguien es una manera de decirle que le quieres.
+Detente un momento: ¿qué cosa bonita tienes cerca?
+Cuidar un jardín y cuidar una amistad se parecen mucho.
+Da las gracias a alguien que no se lo espere.
+La luz más larga del año también es para ti.
+¿Qué recuerdo de verano te hace sonreír todavía?
+Compartir mesa es una de las formas más antiguas de querer.
+Descansar no es perder el tiempo: es recuperarlo.
+A la sombra de un árbol, las prisas parecen más pequeñas.
+¿Qué te gustaría hacer por primera vez?
+Mira el cielo un rato: no hace falta nada más.
+Lo mejor del viaje suele ser con quién lo haces.
+Una buena conversación nunca tiene prisa.
+Siempre se está a tiempo de aprender algo nuevo.
+¿Qué te gustaría enseñar a alguien más joven?
+Cada día es una pequeña oportunidad de volver a empezar.
+Los árboles nos enseñan que soltar también es bonito.
+¿Qué puedes soltar hoy para caminar más ligero?
+Las manos que han trabajado mucho cuentan muchas historias.
+Las personas que hemos querido siguen caminando con nosotros.
+Una manta, una sopa caliente y alguien con quien hablar: qué riqueza.
+¿Qué historia de familia no te gustaría que se perdiera?
+El mejor regalo es el tiempo que pasamos juntos.
+De todo lo que has vivido este año, ¿qué guardarías?
+Enciende una luz: siempre hay alguien que la verá de lejos.`,
+    en: `A new year is a blank page: what would you like to write on it?
+You don't have to do it all today. Starting is enough.
+The cold outside makes the company inside all the sweeter.
+Loving someone can be as simple as sitting beside them for a while.
+Who could you make smile today with a phone call?
+Small things done with love become big things.
+Everything that blooms has needed time.
+What has been growing inside you this winter?
+Open the window: the day is waiting for you, too.
+A book, a rose, a conversation: what would you give today?
+After the rain, the earth smells sweeter.
+Listening well is a way of saying “I love you”.
+Stop for a moment: what beautiful thing is close to you?
+Tending a garden and tending a friendship are much alike.
+Say thank you to someone who isn't expecting it.
+The longest light of the year is for you, too.
+Which summer memory still makes you smile?
+Sharing a table is one of the oldest ways of loving.
+Resting is not losing time: it is getting it back.
+In the shade of a tree, hurry seems smaller.
+What would you like to do for the first time?
+Look at the sky for a while: nothing else is needed.
+The best part of a journey is often who you share it with.
+A good conversation is never in a hurry.
+It is never too late to learn something new.
+What would you like to teach someone younger?
+Every day is a small chance to begin again.
+Trees teach us that letting go can be beautiful, too.
+What could you let go of today, to walk more lightly?
+Hands that have worked hard have many stories to tell.
+The people we have loved keep walking beside us.
+A blanket, some hot soup and someone to talk to: what riches.
+Which family story would you hate to see lost?
+The best gift is the time we spend together.
+Of everything you have lived this year, what would you keep?
+Light a lamp: someone far away will always see it.`
+  };
+  for (const l in FRASES) FRASES[l] = FRASES[l].split("\n");
+
   /* ---------- dates escrites: 12/3/1946, 12-3, 12 de març de 1946, 12 March ---------- */
   const DIES_MES = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const valida = (d, m) => m >= 1 && m <= 12 && d >= 1 && d <= DIES_MES[m - 1];
@@ -323,5 +439,5 @@ window.CAL = (function () {
     pastis: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><g stroke-linejoin="round" stroke-linecap="round"><path d="M50 4c7 8 8 12 8 15a8 8 0 0 1-16 0c0-3 1-7 8-15z" fill="#f6a81c"/><path d="M50 13c3 4 3.600 5 3.600 7a3.600 3.600 0 0 1-7.200 0c0-2 .6-3 3.600-7z" fill="#fff0a8"/><rect x="46" y="28" width="8" height="19" rx="2" fill="#4f8fd0"/><rect x="24" y="45" width="52" height="24" rx="6" fill="#f3b6c4"/><path d="M24 53v-3q0-6 6-6h40q6 0 6 6v3q-4.300 8-8.700 0-4.300 8-8.600 0-4.400 8-8.700 0-4.300 8-8.700 0-4.300 8-8.600 0-4.400 8-8.700 0z" fill="#fff" stroke="#d9809a" stroke-width="1.500"/><rect x="12" y="66" width="76" height="25" rx="6" fill="#c9764a"/><path d="M12 75v-4q0-6 6-6h64q6 0 6 6v4q-5 9-9.500 0-4.800 9-9.500 0-4.800 9-9.500 0-4.700 9-9.500 0-4.800 9-9.500 0-4.800 9-9.500 0-4.700 9-9.500 0-4.500 9-9.500 0z" fill="#fff3e4" stroke="#a65a33" stroke-width="1.500"/><rect x="5" y="90" width="90" height="6" rx="3" fill="#8b97a8"/></g></svg>`,
     angel: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><g stroke-linejoin="round" stroke-linecap="round"><path d="M44 58C30 34 8 34 5 46c-2 9 5 12 5 12s-4 9 5 13c0 0 0 9 11 8 9-1 15-8 18-21z" fill="#dcebfb" stroke="#7da7d6" stroke-width="2.500"/><path d="M56 58c14-24 36-24 39-12 2 9-5 12-5 12s4 9-5 13c0 0 0 9-11 8-9-1-15-8-18-21z" fill="#dcebfb" stroke="#7da7d6" stroke-width="2.500"/><path d="M50 50c-12 0-17 22-21 42q21 8 42 0C67 72 62 50 50 50z" fill="#fff" stroke="#7da7d6" stroke-width="2.500"/><circle cx="50" cy="36" r="17" fill="#f6cfae"/><path d="M33 36c-2-15 8-20 17-20s19 5 17 20c-4-3-6-7-7-11-7 5-18 6-22 4-1 3-3 5-5 7z" fill="#a8703c"/><circle cx="44" cy="37" r="2" fill="#3a2a20"/><circle cx="56" cy="37" r="2" fill="#3a2a20"/><path d="M45 43.500q5 4.500 10 0" fill="none" stroke="#a0463a" stroke-width="2.200"/><ellipse cx="50" cy="8" rx="16" ry="5" fill="none" stroke="#f2b632" stroke-width="4"/><path d="M50 74c-3-5-10-3-8 3 1 3 8 7 8 7s7-4 8-7c2-6-5-8-8-3z" fill="#e58a9b"/></g></svg>`
   };
-  return { TXT, festius, sants, data, valida, pla, pasqua, ICONES };
+  return { TXT, FRASES, festius, sants, data, valida, pla, pasqua, ICONES };
 })();
