@@ -122,6 +122,7 @@ details ul{font-size:14px;padding-left:20px}
         <div class="opts">
           <label><input type="checkbox" id="optCompass" checked> Afegeix la brúixola del Pathway</label>
           <label><input type="checkbox" id="optSub" checked> Fases com a subseccions</label>
+          <label><input type="checkbox" id="optVis" checked> Icones i capçaleres visuals</label>
         </div>
         <details id="avisos"><summary>Avisos i notes de producció</summary><ul id="avList"></ul></details>
       </div>
@@ -199,6 +200,7 @@ details ul{font-size:14px;padding-left:20px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="template.js"></script>
+<script src="icons.js"></script>
 <script src="builder-core.js"></script>
 <script>
 {
@@ -292,8 +294,16 @@ details ul{font-size:14px;padding-left:20px}
     document.querySelectorAll(".res").forEach(x => x.classList.toggle("sel", x.dataset.b == bi && x.dataset.r == ri));
     const r = parsed.blocks[bi].resources[ri];
     $("prevTitle").textContent = `Vista prèvia · ${TYPES[r.type]} · ${r.title}`;
-    let h = `<h2 style="font-size:20px;margin-bottom:10px">${esc(r.title)}</h2>` + r.intro.join("");
-    for (const [i, c] of r.chapters.entries()) h += r.type === "book" ? `<p class="chap">Capítol ${i + 1}</p><h3>${esc(c.title)}</h3>${c.html.join("")}` : `<h3>${esc(c.title)}</h3>${c.html.join("")}`;
+    // La vista prèvia surt de la mateixa especificació que el paquet
+    let h = `<h2 style="font-size:20px;margin-bottom:10px">${esc(r.title)}</h2>`;
+    if (ready()) {
+      const only = { ...parsed, blocks: [{ ...parsed.blocks[bi], resources: [{ ...r, include: true, video: null }] }] };
+      const its = STTB.buildSpec(only, $("pw").value, +$("mod").value, { compass: false, subsections: false, visual: $("optVis").checked }).sections[1].items;
+      const res = its.pop(), top = its.map(it => it.html).join("");
+      h = (top ? top + '<div style="height:18px"></div>' : "") + (res.type === "label" ? res.html : h + (res.type === "book"
+        ? res.chapters.map((c, i) => `<p class="chap">Capítol ${i + 1}</p><h3>${esc(c.title)}</h3>${c.html}`).join("") : res.html));
+      h = STTB.previewIcons(h);
+    } else h += r.intro.join("") + r.chapters.map(c => `<h3>${esc(c.title)}</h3>${c.html.join("")}`).join("");
     $("frame").innerHTML = withImgs(h);
   }
 
@@ -337,7 +347,7 @@ details ul{font-size:14px;padding-left:20px}
     delete parsed.media.vid1; delete parsed.media.vtt1;
     const r = curVideoRes();
     if (!vid || !r) return;
-    const lang = (parsed.meta["Idioma"] || "es").trim().slice(0, 2).toLowerCase();
+    const lang = STTB.metaLang(parsed) || "es";
     parsed.media.vid1 = { name: `video-${base()}.mp4`, data: new Uint8Array(await vid.arrayBuffer()), alt: "", vtt: vtt ? "vtt1" : null, lang, langLabel: LANGS[lang] || lang };
     if (vtt) parsed.media.vtt1 = { name: `video-${base()}.vtt`, data: new TextEncoder().encode(STTB.srtToVtt(await vtt.text())) };
     r.video = "vid1";
@@ -365,6 +375,7 @@ details ul{font-size:14px;padding-left:20px}
   }
   $("pw").addEventListener("change", () => { const v = $("mod").value; fillMods(); $("mod").value = v; refresh(); });
   $("mod").addEventListener("change", refresh);
+  $("optVis").addEventListener("change", () => { if (sel) show(...sel); });
 
   function save(data, name) {
     const url = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }));
@@ -379,7 +390,7 @@ details ul{font-size:14px;padding-left:20px}
     const btn = $("genBtn"); btn.disabled = true; btn.textContent = "Generant…";
     try {
       await attachVideo();
-      const spec = STTB.buildSpec(parsed, $("pw").value, +$("mod").value, { compass: $("optCompass").checked, subsections: $("optSub").checked });
+      const spec = STTB.buildSpec(parsed, $("pw").value, +$("mod").value, { compass: $("optCompass").checked, subsections: $("optSub").checked, visual: $("optVis").checked });
       const mbz = await STTB.buildMbz(spec, parsed, STTB_TEMPLATE);
       save(mbz, base() + ".mbz");
       const n = parsed.blocks.reduce((a, b) => a + b.resources.filter(r => r.include).length, 0);

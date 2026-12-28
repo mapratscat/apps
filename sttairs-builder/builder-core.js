@@ -19,6 +19,7 @@
         "Digital Well-being and Technological Sustainability"] },
   };
 
+  const ICONS = root.STTB_ICONS || (typeof require !== "undefined" ? require("./icons.js") : {});
   const NULL = "$@NULL@$";
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const escAttr = s => esc(s).replace(/"/g, "&quot;");
@@ -200,7 +201,7 @@
       } else if (el.nodeName === "w:tbl") {
         flushList();
         const rows = tableRows(el);
-        if (excl && excl.kind === "prod" && rows.length && (rows[0][0] || "").trim().toLowerCase() === "campo") {
+        if (excl && excl.kind === "prod" && rows.length && (rows[0][0] || "").trim().toLowerCase().match(/^(campo|camp|field)$/)) {
           for (const r of rows.slice(1)) meta[r[0]] = r[1];
           continue;
         }
@@ -221,6 +222,8 @@
   }
 
   // ------------------------------------------------------------------ vídeo
+  // Idioma de la fitxa del mòdul (codi de dues lletres, o "" si no hi és)
+  const metaLang = parsed => (parsed.meta["Idioma"] || parsed.meta["Llengua"] || parsed.meta["Language"] || "").trim().slice(0, 2).toLowerCase();
   const VIDEO_RX = /v[íi]deo/i;
   const SCRIPT_RX = /gui[oóó]n|gui[oó]\b|guió|locuci|transcrip|script|narraci/i;
   const plainText = h => h.replace(/<br>/g, "\n").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim();
@@ -237,37 +240,105 @@
   function videoKit(parsed, pathwayId, moduleNum, r) {
     const pw = PATHWAYS[pathwayId];
     return { meta: { pathway: `Pathway ${pw.id} · ${pw.title}`, moduleShort: `M${moduleNum}`, module: pw.modules[moduleNum - 1],
-      lang: (parsed.meta["Idioma"] || parsed.meta["Llengua"] || parsed.meta["Language"] || "").trim().slice(0, 2).toLowerCase(),
+      lang: metaLang(parsed),
       source: "STTAIRS Module Builder" },
       video: { title: r.title, transcript: videoScript(r), slides: [] } };
   }
 
   // ------------------------------------------------------------------ spec
-  function compassHtml(pw, current) {
-    const items = pw.modules.map((t, i) => i + 1 === current
-      ? `<li><strong>M${i + 1} · ${esc(t)}</strong> — <em>estás aquí</em></li>` : `<li>M${i + 1} · ${esc(t)}</li>`).join("");
+  // Textos que afegeix el Builder, en l'idioma del mòdul (en, es, ca; per defecte, es)
+  const T = {
+    en: { modules: "modules", here: "you are here", stage: (n, t) => `Stage ${n} of 4${t ? " · " + t + " min" : ""}`,
+      blocks: { start: ["Get your bearings", "What you will learn and how the module is organized"], case: ["Meet the case", "The professional situation that runs through the module"],
+        explore: ["Understand the challenge"], contrast: ["Analyse and decide"], design: ["Design a response"], integrate: ["Evaluate and transfer"], close: ["Wrap up", "Closing and sources of the module"] },
+      kinds: { content: "Key content", case: "Case", map: "Overview", video: "Video", reading: "Before you start", table: "Reference table", rubric: "Rubric", criteria: "Criteria", ai: "Optional AI support", template: "Template", outcomes: "Learning outcomes", references: "References" } },
+    es: { modules: "módulos", here: "estás aquí", stage: (n, t) => `Etapa ${n} de 4${t ? " · " + t + " min" : ""}`,
+      blocks: { start: ["Sitúate", "Qué aprenderás y cómo se organiza el módulo"], case: ["Conoce el caso", "La situación profesional que recorre el módulo"],
+        explore: ["Comprender el reto"], contrast: ["Analizar y decidir"], design: ["Diseñar una respuesta"], integrate: ["Valorar y transferir"], close: ["Para terminar", "Cierre y fuentes del módulo"] },
+      kinds: { content: "Contenido clave", case: "Caso", map: "Visión general", video: "Vídeo", reading: "Antes de empezar", table: "Tabla de consulta", rubric: "Rúbrica", criteria: "Criterios", ai: "Apoyo opcional de la IA", template: "Plantilla", outcomes: "Resultados de aprendizaje", references: "Referencias" } },
+    ca: { modules: "mòduls", here: "ets aquí", stage: (n, t) => `Etapa ${n} de 4${t ? " · " + t + " min" : ""}`,
+      blocks: { start: ["Situa't", "Què aprendràs i com s'organitza el mòdul"], case: ["Coneix el cas", "La situació professional que recorre el mòdul"],
+        explore: ["Comprendre el repte"], contrast: ["Analitzar i decidir"], design: ["Dissenyar una resposta"], integrate: ["Valorar i transferir"], close: ["Per acabar", "Tancament i fonts del mòdul"] },
+      kinds: { content: "Contingut clau", case: "Cas", map: "Visió general", video: "Vídeo", reading: "Abans de començar", table: "Taula de consulta", rubric: "Rúbrica", criteria: "Criteris", ai: "Suport opcional de la IA", template: "Plantilla", outcomes: "Resultats d'aprenentatge", references: "Referències" } },
+  };
+  const tr = parsed => T[metaLang(parsed)] || T.es;
+
+  function compassHtml(pw, current, t = T.es) {
+    const items = pw.modules.map((m, i) => i + 1 === current
+      ? `<li><strong>M${i + 1} · ${esc(m)}</strong> — <em>${t.here}</em></li>` : `<li>M${i + 1} · ${esc(m)}</li>`).join("");
     return `<div class="sttairs-compass sttairs-pathway-${pw.id.toLowerCase()}" style="border-left: 6px solid ${pw.accent}; background-color: ${pw.background}; padding: 12px 16px; color: #12263A;">` +
-      `<p><strong>Pathway ${pw.id} · ${esc(pw.title)}</strong> · 5 módulos · 25 h</p><ol class="sttairs-compass-list">${items}</ol></div>`;
+      `<p><strong>Pathway ${pw.id} · ${esc(pw.title)}</strong> · 5 ${t.modules} · 25 h</p><ol class="sttairs-compass-list">${items}</ol></div>`;
   }
 
-  function resourceItem(r) {
+  // ---------- capçaleres visuals: una icona per a cada bloc i per a cada tipus de contingut.
+  // La icona és decorativa (alt buit): el significat sempre va escrit al costat.
+  const STAGES = ["explore", "contrast", "design", "integrate"];
+  const ico = (name, size) => `{{ico:${name}:${size}}}`;
+  function blockKind(title) {
+    const m = title.match(/(?:etapa|fase|stage|phase)\s*(\d)/i);
+    if (m && STAGES[m[1] - 1]) return STAGES[m[1] - 1];
+    if (/presentaci|presentation|introducc|introduction|benvingu|bienveni|welcome/i.test(title)) return "start";
+    if (/situaci|situation|\bcaso?\b|\bcase\b/i.test(title)) return "case";
+    if (/cierre|tancament|conclusi|closing|wrap/i.test(title)) return "close";
+    return null;
+  }
+  function contentKind(title, html) {
+    const AI = /\b(?:IA|AI)\b/;
+    if (/^\W*(?:contenido|contingut|content)\s*\d/i.test(title)) return "content";
+    if (VIDEO_RX.test(title)) return "video";
+    if (/r[uú]bric/i.test(title)) return "rubric";
+    if (/referenc|referènc|bibliograf/i.test(title)) return "references";
+    if (/plantilla|template/i.test(title)) return "template";
+    if (AI.test(title) && /interacci|interaction|apoyo|ayuda|suport|ajuda|support/i.test(title)) return "ai";
+    if (/resultados|resultats|outcomes/i.test(title)) return "outcomes";
+    if (/antes de empezar|abans de comen|before you start|lecturas|lectures|readings/i.test(title)) return "reading";
+    if (/d[oó]nde estamos|on som|where we are|\bmapa?\b/i.test(title)) return "map";
+    if (/<table/.test(html)) return "table";
+    if (/\b(?:caso?|case)\b/i.test(title)) return "case";
+    if (/criteri/i.test(title)) return "criteria";
+    return "content";
+  }
+  function bannerItem(b, pw, t) {
+    const k = blockKind(b.title);
+    if (!k) return null;
+    const n = STAGES.indexOf(k) + 1, [head, sub] = t.blocks[k];
+    const min = (b.title.match(/(\d+)\s*min/i) || [])[1];
+    const small = n ? t.stage(n, min) : sub;
+    const steps = n ? `<div class="sttairs-steps" aria-hidden="true" style="margin-top: 8px; line-height: 6px;">` + STAGES.map((_, i) =>
+      `<span style="display: inline-block; width: 44px; height: 6px; margin-right: 6px; border-radius: 3px; background-color: ${i < n ? pw.accent : "#C9D3DC"};">&nbsp;</span>`).join("") + "</div>" : "";
+    return { type: "label", name: `${head}${n ? " · " + small : ""}`, html:
+      `<div class="sttairs-banner sttairs-banner-${k} sttairs-pathway-${pw.id.toLowerCase()}" style="display: flex; align-items: center; gap: 16px; border-left: 6px solid ${pw.accent}; background-color: ${pw.background}; padding: 14px 16px; color: #12263A;">` +
+      `<div style="flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid ${pw.accent}; background-color: #FFFFFF; text-align: center; line-height: 54px;">${ico(k, 36)}</div>` +
+      `<div><div style="font-size: 1.25em; font-weight: 700; line-height: 1.25;">${esc(head)}</div><div>${esc(small)}</div>${steps}</div></div>` };
+  }
+  const tagHtml = (k, pw, t) => `<p class="sttairs-tag sttairs-tag-${k}" style="margin: 0 0 16px;"><span style="display: inline-block; padding: 5px 14px 5px 10px; border: 1px solid ${pw.accent}; border-radius: 99px; background-color: ${pw.background}; color: #12263A; font-weight: 600;">${ico(k, 24)}&nbsp; ${esc(t.kinds[k])}</span></p>`;
+
+  function resourceItem(r, pw, t, visual) {
     const intro = (r.video ? `{{video:${r.video}}}` : "") + r.intro.join("");
     if (r.type === "book") {
       const chapters = r.chapters.map(c => ({ title: c.title, html: c.html.join("") }));
       if (intro) { if (chapters.length) chapters[0].html = intro + chapters[0].html; else chapters.push({ title: r.title, html: intro }); }
+      if (visual) for (const c of chapters) c.html = tagHtml(contentKind(c.title, c.html), pw, t) + c.html;
       return { type: "book", name: r.title, chapters };
     }
-    const content = intro + r.chapters.map(c => `<h3>${esc(c.title)}</h3>` + c.html.join("")).join("");
+    const h3 = c => {
+      const k = visual && !SCRIPT_RX.test(c.title) && contentKind(c.title, c.html.join(""));
+      // Fons blanc: la icona és fosca i s'ha de veure també en el mode fosc
+      return `<h3>${k ? `<span style="display: inline-block; margin-right: 10px; padding: 4px 6px; border: 1px solid ${pw.accent}; border-radius: 8px; background-color: ${pw.background}; line-height: 1;">${ico(k, 24)}</span>` : ""}${esc(c.title)}</h3>`;
+    };
+    const content = (visual ? tagHtml(contentKind(r.title, intro), pw, t) : "") + intro + r.chapters.map(c => h3(c) + c.html.join("")).join("");
     if (r.type === "label") return { type: "label", html: `<h4>${esc(r.title)}</h4>` + content };
     return { type: "page", name: r.title, html: content };
   }
 
   function buildSpec(parsed, pathwayId, moduleNum, opts = {}) {
-    const pw = PATHWAYS[pathwayId];
+    const pw = PATHWAYS[pathwayId], t = tr(parsed), visual = opts.visual !== false;
     const items = [];
-    if (opts.compass !== false) items.push({ type: "label", html: compassHtml(pw, moduleNum) });
+    if (opts.compass !== false) items.push({ type: "label", html: compassHtml(pw, moduleNum, t) });
     for (const b of parsed.blocks) {
-      const sub = b.resources.filter(r => r.include).map(resourceItem);
+      const sub = b.resources.filter(r => r.include).map(r => resourceItem(r, pw, t, visual));
+      const banner = visual && sub.length ? bannerItem(b, pw, t) : null;
+      if (banner) sub.unshift(banner);
       if (opts.subsections === false) items.push(...sub);
       else items.push({ type: "subsection", name: b.title || "—", items: sub });
     }
@@ -278,6 +349,9 @@
       sections: [{ number: 0, items: [] }, { number: moduleNum, name: `M${moduleNum} · ${pw.modules[moduleNum - 1]}`, items }],
     };
   }
+
+  // Vista prèvia: el mateix HTML que anirà al paquet, amb les icones incrustades
+  const previewIcons = html => html.replace(/\{\{ico:(\w+):(\d+)\}\}/g, (m, n, s) => `<img src="data:image/png;base64,${ICONS[n] || ""}" alt="" width="${s}" height="${s}" style="vertical-align: middle;">`);
 
   // ------------------------------------------------------------------ .mbz
   const tag = (n, v, ind) => `${" ".repeat(ind)}<${n}>${v === NULL ? NULL : esc(v)}</${n}>`;
@@ -328,6 +402,12 @@
         if (!m) { html = html.replace(`{{img:${ref}}}`, ""); continue; }
         fids.push(...await addFile(ctx, comp, area, itemid, m.name, m.data));
         html = html.replace(`{{img:${ref}}}`, `<img class="img-fluid" src="@@PLUGINFILE@@/${encodeURIComponent(m.name)}" alt="${escAttr(m.alt)}">`);
+      }
+      for (const [tok, n, size] of [...html.matchAll(/\{\{ico:(\w+):(\d+)\}\}/g)]) {
+        if (!ICONS[n]) { html = html.replace(tok, ""); continue; }
+        const name = `sttairs-icon-${n}.png`;
+        fids.push(...await addFile(ctx, comp, area, itemid, name, Uint8Array.from(atob(ICONS[n]), c => c.charCodeAt(0))));
+        html = html.replace(tok, `<img src="@@PLUGINFILE@@/${name}" alt="" role="presentation" width="${size}" height="${size}" style="vertical-align: middle;">`);
       }
       for (const m2 of [...html.matchAll(/\{\{video:([\w-]+)\}\}/g)]) {
         const v = parsed.media[m2[1]];
@@ -400,7 +480,7 @@
     async function addLabel(it, secid, num) {
       const cm = next("cm"), ctx = next("ctx"), inst = next("inst");
       let [html, fids] = await resolveImages(it.html, ctx, "mod_label", "intro", 0);
-      html = /sttairs-compass/.test(html) ? html : wrap(html);
+      html = /sttairs-(compass|banner)/.test(html) ? html : wrap(html);
       const plain = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       const name = it.name || (plain.length > 50 ? plain.slice(0, 47) + "..." : plain) || "Text and media area";
       writeActivity("label", cm, ctx, inst, secid, num, name, [tag("name", name, 4), tag("intro", html, 4), tag("introformat", 1, 4), tag("timemodified", now, 4)].join("\n"), fids, false);
@@ -609,6 +689,6 @@
     return "WEBVTT\n\n" + t.replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g, "$1.$2") + "\n";
   }
 
-  root.STTB = { PATHWAYS, parseDocx, buildSpec, buildMbz, reportDocx, assistantDocx, compassHtml, findVideo, videoScript, videoKit, srtToVtt };
+  root.STTB = { PATHWAYS, parseDocx, buildSpec, buildMbz, reportDocx, assistantDocx, compassHtml, metaLang, previewIcons, findVideo, videoScript, videoKit, srtToVtt };
   if (typeof module !== "undefined") module.exports = root.STTB;
 })(typeof globalThis !== "undefined" ? globalThis : this);
