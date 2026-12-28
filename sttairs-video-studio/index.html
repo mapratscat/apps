@@ -244,7 +244,7 @@ const MOODS=['neutral','warm','curious','excited','serious','insight'];
 const ACTIONS=['','explain','nod','wave','think','point','celebrate','surprise','warn'];
 const ICONS=['','bulb','target','check','cross','warning','question','people','chart','book','ai','drop','clock','shield','star','eye','heart','chat','gear','doc','lock','arrow'];
 const S={voice:'auto',edited:false,autoCast:true,narr:'p_nora',theme:'editorial',cgender:'f',cage:'young',ui:'es',script:'',vlang:'es-ES',header:'',char:'marta',cname:'',crole:'',slides:[],subs:true,greet:false,music:'intro',mvol:.35,sfx:true,voice:'auto'};
-let custom=null,audioBuf=null,tts=null,sample=null,downloads=null,outBlob=null;
+let custom=null,audioBuf=null,tts=null,sample=null,downloads=null,outBlob=null,LASTTL=null;
 const ui=()=>T[S.ui];const tr=(k,o={})=>ui()[k].replace(/\{(\w+)\}/g,(m,x)=>o[x]);
 
 /* ---------- state ---------- */
@@ -265,7 +265,9 @@ const narrObj=()=>DATA.narrs.find(c=>c.id===S.narr)||DATA.narrs[0];
 let CUR_WHO='narrator',CUR_ICON='';const spk=w=>w==='teacher'?teacherObj():narrObj();
 const charObj=()=>spk(CUR_WHO);
 const spkName=(w=CUR_WHO)=>w==='teacher'?(S.cname||''):narrObj().name;
-const spkLabel=(w=CUR_WHO)=>w==='teacher'?[S.cname,S.crole].filter(Boolean).join(' · '):narrObj().name+' · '+(narrObj().g==='f'?ui().nrF:ui().nrM);
+/* El rètol del vídeo va en l'idioma del vídeo, no en el de la interfície */
+const ROLEL={es:['Presentadora','Presentador'],ca:['Presentadora','Presentador'],en:['Presenter','Presenter'],pt:['Apresentadora','Apresentador'],hr:['Voditeljica','Voditelj'],tr:['Sunucu','Sunucu'],it:['Presentatrice','Presentatore'],fr:['Présentatrice','Présentateur'],de:['Moderatorin','Moderator']};
+const spkLabel=(w=CUR_WHO)=>w==='teacher'?[S.cname,S.crole].filter(Boolean).join(' · '):narrObj().name+' · '+(ROLEL[S.vlang.slice(0,2)]||ROLEL.en)[narrObj().g==='f'?0:1];
 DATA.narrs.forEach(c=>load(c.img).then(i=>{IMG[c.id]=i}));const SCN={};Object.entries(DATA.scenes).forEach(([k,v])=>load(v).then(i=>{SCN[k]=i}));
 const roleLang=()=>{const l=S.vlang.slice(0,2);return l==='ca'||l==='es'?l:'en'};
 
@@ -957,6 +959,7 @@ async function exportMP4(opts={}){if(!S.slides.length)$('bAuto').click();if(!S.s
  let d,pz,starts=[],total;
  if(opts.timeline){({d,starts}=opts.timeline);pz=S.slides.map(()=>0);total=opts.timeline.total}
  else{d=segs?segs.map(x=>x.buf.duration/x.rate):narr?timeline():durs();pz=narr?S.slides.map(()=>0):S.slides.map(pauseOf);let acc=.5;d.forEach((x,i)=>{starts.push(acc);acc+=x+pz[i]});total=acc+1.8}
+ LASTTL=(segs||narr)?{starts:[...starts],d:[...d],sig:sig()}:null;
  const slideAt=t=>{let i=0;while(i<starts.length-1&&t>=starts[i+1])i++;return i};
  /* audio */
  msg('m4',ui().mixing);const N=Math.ceil(total*SR);const oac=new OfflineAudioContext(2,N,SR);const voice=oac.createGain();voice.connect(oac.destination);
@@ -1062,8 +1065,11 @@ $('bDock').onclick=async()=>{const b=$('bDock');if(b.disabled)return;
  if(AUTO_SAVED){dockMsg(ui().dockSavedFile);return}
  if(downloads){dockMsg(ui().dockPressAgain);b.focus()}else await saveVideo()};
 const ts=x=>{const ms=Math.round(x*1000),h=ms/3600000|0,m=ms/60000%60|0,s=ms/1000%60|0;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`};
-$('bVtt').onclick=()=>{const d=timeline(),pz=audioBuf?S.slides.map(()=>0):S.slides.map(pauseOf);let a=.5;const T2=x=>ts(x).replace(',','.');const v='WEBVTT\n\n'+S.slides.map((s,i)=>{const r=`${i+1}\n${T2(a)} --> ${T2(a+d[i])}\n${s.say}\n`;a+=d[i]+pz[i];return r}).join('\n');dl('sttairs_subtitles.vtt',v)};
-$('bSrt').onclick=()=>{const d=timeline(),pz=audioBuf?S.slides.map(()=>0):S.slides.map(pauseOf);let a=.5;const srt=S.slides.map((s,i)=>{const r=`${i+1}\n${ts(a)} --> ${ts(a+d[i])}\n${s.say}\n`;a+=d[i]+pz[i];return r}).join('\n');dl('sttairs_subtitles.srt.txt',srt)};
+/* Subtítols: amb els temps reals de la veu del darrer vídeo generat; si no n'hi ha o el guió ha canviat, amb l'estimació */
+const cues=()=>{if(LASTTL&&LASTTL.sig===sig())return S.slides.map((s,i)=>[LASTTL.starts[i],LASTTL.starts[i]+LASTTL.d[i],s.say]);
+ const d=timeline(),pz=audioBuf?S.slides.map(()=>0):S.slides.map(pauseOf);let a=.5;return S.slides.map((s,i)=>{const r=[a,a+d[i],s.say];a+=d[i]+pz[i];return r})};
+$('bVtt').onclick=()=>{const T2=x=>ts(x).replace(',','.');dl('sttairs_subtitles.vtt','WEBVTT\n\n'+cues().map(([a,b,t],i)=>`${i+1}\n${T2(a)} --> ${T2(b)}\n${t}\n`).join('\n'))};
+$('bSrt').onclick=()=>dl('sttairs_subtitles.srt.txt',cues().map(([a,b,t],i)=>`${i+1}\n${ts(a)} --> ${ts(b)}\n${t}\n`).join('\n'));
 $('bProj').onclick=()=>dl('sttairs_projecte_editable_NO_ES_VIDEO.json',JSON.stringify({sttairsVideo:2,...S},null,1));
 $('fileJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());
  if(o.sttairsVideo){delete o.sttairsVideo;Object.assign(S,o);S.slides=(S.slides||[]).map(x=>clean(x,x))}
