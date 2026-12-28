@@ -596,7 +596,75 @@ function reaction(mood,x,y,time,a){cx.save();cx.globalAlpha*=a;
  else if(mood==='excited'||mood==='warm'){for(let i=0;i<4;i++){const ph=(time*1.3+i*.25)%1;cx.globalAlpha=a*Math.sin(ph*Math.PI);icon(mood==='warm'?'heart':'star',x-60+i*40,y+30-ph*60-(i%2)*30,30+(i%2)*10,mood==='warm'?'#e46a74':'#f2a01b')}}
  else if(mood==='insight'){const p=.6+.4*Math.sin(time*4);shadow(30*p,0,'rgba(242,160,27,.9)');badge('bulb',x,y,44,'#f2a01b',1);noShadow()}
  cx.restore()}
-function charImg(){return IMG[charObj().id]}
+/* ---------- boca i parpelles: es deforma la mateixa il·lustració, guiada per la veu ----------
+   top/seam: vora de dalt i de baix de les dents (corba de la boca), d'esquerra a dreta. chin: final de la barbeta. A: obertura màxima en px.
+   eyes: [x0,x1,línia superior de l'ull,línia inferior,gruix de pestanya,marge,pell neta a sobre]. Els personatges pujats no en tenen i queden com fins ara. */
+const RIG_NORA={top:[[352,284],[366,289],[380,292],[395,294],[410,295],[425,294],[440,290]],seam:[[352,284],[366,293],[380,300.8],[395,304.6],[410,304],[425,299],[440,290]],chin:347,A:17,jaw:62,
+ eyes:[[325,376,[[325,212],[335,203],[350,199],[364,204],[376,222]],[[325,212],[338,228],[352,233],[366,232],[376,224]],5,8,7],[418,468,[[418,222],[428,211],[442,208],[456,212],[468,222]],[[418,224],[430,236],[444,239],[456,236],[468,224]],5,8,7]]};
+const RIG={p_laura:{top:[[466,327],[485,334],[505,337],[525,339.5],[545,340],[560,340],[577,335]],seam:[[466,327],[482,341],[500,350],[520,354.5],[540,353.5],[556,347],[577,335]],chin:392,A:19,jaw:78,
+ eyes:[[438,501,[[438,236],[450,229],[468,225],[486,231],[501,250]],[[438,240],[452,254],[472,259],[488,259],[501,257]],6,5],[554,610,[[554,247],[566,236],[582,233],[598,240],[610,250]],[[554,252],[566,262],[582,266],[598,262],[610,250]],6,5]]},
+ p_nora:RIG_NORA,
+ p_victor:{top:[[474,290],[490,297],[508,300],[526,299.5],[544,297],[560,291],[572,285]],seam:[[474,290],[490,297.3],[508,300.4],[526,299.9],[544,297.3],[560,291.2],[572,285]],chin:356,A:18,jaw:74,teeth:6,
+ eyes:[[455,493,[[455,211],[463,202],[474,198],[484,202],[493,214]],[[455,212],[464,217],[474,219],[484,218],[493,214]],4,5,5],[540,582,[[540,206],[549,196],[561,193],[572,197],[582,205]],[[540,207],[550,213],[561,215],[572,212],[582,205]],4,5,5]]},
+ p_karim:{top:[[358,270],[372,274],[388,276],[404,276],[420,274],[434,269],[446,262]],seam:[[358,270],[368,280],[382,287.6],[398,290],[416,287],[432,277.5],[446,262]],chin:336,A:17,jaw:66,
+ eyes:[[336,371,[[336,202],[343,194],[354,190],[364,195],[371,206]],[[336,203],[345,210],[355,213],[364,211],[371,206]],4,5,5],[414,456,[[414,196],[423,188],[434,185],[446,189],[456,198]],[[414,198],[424,205],[435,208],[446,205],[456,198]],4,5,5]]}};
+const M={q:0,r:0,on:0,blink:0},FACE={};
+/* interpolació suau (Catmull-Rom monòtona simple) d'una corba de punts */
+function crv(p,x){const n=p.length;if(x<=p[0][0])return p[0][1];if(x>=p[n-1][0])return p[n-1][1];let i=0;while(x>p[i+1][0])i++;const a=p[i],b=p[i+1],h=b[0]-a[0],u=(x-a[0])/h,sl=(j)=>j<=0?(p[1][1]-p[0][1])/(p[1][0]-p[0][0]):j>=n-1?(p[n-1][1]-p[n-2][1])/(p[n-1][0]-p[n-2][0]):(p[j+1][1]-p[j-1][1])/(p[j+1][0]-p[j-1][0]);
+ const u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*a[1]+(u3-2*u2+u)*h*sl(i)+(3*u2-2*u3)*b[1]+(u3-u2)*h*sl(i+1)}
+const sst=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+/* peça de cara (boca) per a una obertura q (-1 llavis junts · 0 repòs · 1 oberta) i un arrodoniment r (0-1) */
+function mouthPatch(R,src,X,Y,w,h,q,r){const out=new ImageData(w,h),o=out.data,s=src.data,n=R.seam.length,xl=R.seam[0][0],xr=R.seam[n-1][0],xc=(xl+xr)/2,hw=(xr-xl)/2,my=crv(R.seam,xc),bot=Y+h-2;
+ const px=(x,y,c)=>{x=Math.min(w-1.001,Math.max(0,x-X));y=Math.min(h-1.001,Math.max(0,y-Y));const i=x|0,j=y|0,f=x-i,g=y-j,k=(j*w+i)*4;for(let e=0;e<3;e++)c[e]=(s[k+e]*(1-f)+s[k+4+e]*f)*(1-g)+(s[k+w*4+e]*(1-f)+s[k+w*4+4+e]*f)*g};
+ const c=[0,0,0],c2=[0,0,0],ed=30;
+ for(let i=0;i<w;i++){const x=X+i;for(let j=0;j<h;j++){const y=Y+j,k=(j*w+i)*4;
+  /* arrodoniment: estreny la boca cap al centre */
+  const gy=Math.exp(-Math.pow((y-my-4)/30,2)),dx=x-xc,gx=Math.exp(-Math.pow(dx/(hw*1.02),2)),sx=x+dx*.42*r*gy*gx;
+  const u=(sx-xc)/hw,ins=Math.abs(u)<1,wm=ins?Math.pow(1-u*u,1.05):0,sy=ins?crv(R.seam,sx):(u<0?R.seam[0][1]:R.seam[n-1][1]),ty=ins?crv(R.top,sx):sy;
+  const jx=Math.exp(-Math.pow((sx-xc)/R.jaw,4)),A=q>0?q*R.A:0,cl=q<0?-q*(sy-ty)*.96:0;
+  /* desplaçament del punt d'origen ys (sota la boca) */
+  const cut=ins?sy:sy,D=ys=>{const f=1-sst(R.chin-6,bot,ys);const ramp=sst(cut-4,R.chin-14,ys);return((A*(wm+(1-wm)*ramp)*jx)-(cl*(1-sst(cut+4,R.chin-8,ys))))*f};
+  const d0=D(cut);let a=1;
+  if(y>cut+d0-.5&&(y>=cut-24)){let ys=y-d0;for(let z=0;z<7;z++)ys=y-D(ys);ys=Math.max(ys,cut);px(sx,ys,c);
+   if(ins)a=Math.min(1,y-(cut+d0)+.5)}else a=0;
+  if(a<1){/* part de dalt o interior de la boca */
+   if(ins&&d0>.4&&y>cut-.5){const dep=y-cut,v=dep/Math.max(1,d0),tb=R.teeth?R.teeth*Math.min(1,d0/11)*sst(.02,.5,1-Math.abs(u)):0;
+    let m=[70-22*(1-v),22,26];const tg=Math.exp(-Math.pow(u/.55,2))*sst(.45,.95,v)*Math.min(1,d0/12);m=[m[0]+(196-m[0])*tg*.85,m[1]+(88-m[1])*tg*.85,m[2]+(88-m[2])*tg*.85];
+    if(tb>0){const te=Math.min(1,Math.max(0,tb-dep+.5));m=[m[0]+(226-m[0])*te,m[1]+(212-m[1])*te,m[2]+(200-m[2])*te]}
+    const sh=.72+.28*Math.pow(1-u*u,.5);const b=Math.min(1,Math.max(0,dep+.5))*sst(0,.16,1-Math.abs(u))*Math.min(1,d0/2.5);px(sx,Math.min(y,cut-.6),c2);for(let e=0;e<3;e++)c2[e]=c2[e]*(1-b)+m[e]*sh*b}
+   else px(sx,y,c2);
+   for(let e=0;e<3;e++)c[e]=c[e]*a+c2[e]*(1-a)}
+  /* vores: es fon amb la il·lustració original */
+  const m=Math.min(i,w-1-i,j,h-1-j)/10,al=m>=1?1:m;for(let e=0;e<3;e++)o[k+e]=s[k+e]*(1-al)+c[e]*al;o[k+3]=255}}return out}
+/* parpella: color de la pell de sota l'ull, amb una mica d'ombra i la línia de pestanyes que baixa */
+function blinkPatch(E,src,X,Y,w,h,b){const[x0,x1,tp,bt,la]=E,out=new ImageData(new Uint8ClampedArray(src.data),w,h),o=out.data,s=src.data,xm=Math.round((x0+x1)/2),sk=[0,0,0],hw=(x1-x0)/2;let n=0;
+ for(let x=xm-8;x<=xm+8;x+=2)for(let e=5;e<9;e++){const k=((Math.min(h-1,Math.round(crv(bt,x)+e)-Y))*w+x-X)*4;for(let c=0;c<3;c++)sk[c]+=s[k+c];n++}
+ const up=[0,0,0];let nu=0;if(E[5]>6||E[6]){const m=E[6]||9;for(let x=xm-hw*.5;x<=xm+hw*.5;x+=2){const k=(Math.max(0,Math.round(crv(tp,x)-la-m*.55)-Y)*w+Math.round(x)-X)*4;for(let c=0;c<3;c++)up[c]+=s[k+c];nu++}}
+ for(let i=0;i<w;i++){const x=X+i,u=(x-(x0+x1)/2)/hw;if(Math.abs(u)>=1)continue;const t=crv(tp,x),bo=crv(bt,x)+.5,tc=crv(tp,xm),bc=crv(bt,xm),flat=tc+(bc-tc)*.74+(crv(bt,x<xm?x0:x1)-bc)*.45*u*u,lid=t+(Math.max(t+1,Math.min(bo,flat))-t)*b,end=b>=1?bo+1:lid,ed=sst(0,.12,1-Math.abs(u)),t0=t-la*.9,lw=.7+1.1*(1-u*u);
+  for(let j=0;j<h;j++){const y=Y+j,k=(j*w+i)*4;if(y<t0-3||y>Math.max(end,lid+lw)+1)continue;const a=sst(t0-3,t0+3,y)*Math.min(1,Math.max(0,Math.max(end,lid+lw)+.5-y))*ed,v=(y-t0)/Math.max(1,lid-t0),sh=.86+.13*sst(0,.7,v)-.05*sst(.8,1,v),l=Math.min(1,Math.max(0,1-(Math.abs(y-lid)-lw*.5)))*.88;
+   for(let e=0;e<3;e++){const hi=nu?up[e]/nu:sk[e]/n*.92,c=(hi+(sk[e]/n-hi)*(y>lid?1:sst(.05,.9,v)*(nu?.45:1)))*(nu?(y>lid?1:.97-.05*sst(.6,1,v)):(y>lid?1:sh))*(1-l)+[46,28,24][e]*l;o[k+e]=o[k+e]*(1-a)+c*a}}}return out}
+function faceImg(id,im,time){const R=RIG[id];if(!R||!im)return im;let F=FACE[id];
+ if(!F){const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const n=R.seam.length,X=Math.round((R.seam[0][0]+R.seam[n-1][0])/2-R.jaw*1.5),w=Math.round(R.jaw*3),Y=Math.round(R.seam[0][1]-26),h=Math.round(R.chin+44-Y);
+  F=FACE[id]={cv,x,mb:[X,Y,w,h],ms:x.getImageData(X,Y,w,h),eb:R.eyes.map(e=>{const X=e[0]-3,w=e[1]-e[0]+6,t=Math.min(...e[2].map(p=>p[1])),b=Math.max(...e[3].map(p=>p[1])),Y=Math.floor(t-e[4]-e[5]-5),h=Math.ceil(b+10-Y);return{X,Y,w,h,s:x.getImageData(X,Y,w,h)}}),mc:{},bc:{},key:''}}
+ const q=Math.round(M.q*10),r=Math.round(M.r*4),b=Math.round(M.blink*3),key=q+'/'+r+'/'+b;
+ if(key!==F.key){F.key=key;const mk=q+'/'+r,[X,Y,w,h]=F.mb;F.mc[mk]=F.mc[mk]||(q||r?mouthPatch(R,F.ms,X,Y,w,h,q/10,r/4):F.ms);F.x.putImageData(F.mc[mk],X,Y);
+  F.eb.forEach((e,i)=>{const p=F.bc[b+'/'+i]=F.bc[b+'/'+i]||(b?blinkPatch(R.eyes[i],e.s,e.X,e.Y,e.w,e.h,b/3):e.s);F.x.putImageData(p,e.X,e.Y)})}
+ return F.cv}
+/* de la veu a la boca: volum → obertura; to greu/agut → llavis arrodonits o estirats; sibilants i silencis → gairebé tancada */
+function voiceFeat(a,o,n,sr){let e=0,z=0,p=0;const st=Math.max(1,Math.round(sr/16000));let c=0;for(let i=Math.max(st,o);i<Math.min(a.length,o+n);i+=st){const v=a[i],d=v-a[i-st];e+=v*v;z+=d*d;c++}p=c?Math.sqrt(e/c):0;return[p,e>1e-9?Math.sqrt(z/e):0]}
+function mouthOf(rms,br,ref){const l=rms/(ref||.1);if(l<.1)return[-.55,0];const sib=sst(.95,1.3,br);let q=-.35+1.3*Math.pow(Math.min(1.1,l),.75);q=q*(1-sib)+.05*sib;return[Math.max(-1,Math.min(1,q)),(1-sst(.2,.42,br))*sst(.2,.5,l)*.9]}
+const LET={a:[.9,0],e:[.55,0],i:[.3,0],y:[.3,0],o:[.65,.8],u:[.35,1],w:[.2,1],m:[-1,0],p:[-1,0],b:[-1,0],f:[-.4,0],v:[-.4,0]};
+function mouthText(txt,P){const ch=(txt[Math.floor(P*txt.length)]||' ').normalize('NFD')[0].toLowerCase();return /[a-z]/.test(ch)?LET[ch]||[.08,0]:[-.4,0]}
+function mouthTo(q,r,k){M.q+=(q-M.q)*(q<M.q?k*.8:k);M.r+=(r-M.r)*k*.6}
+function blinkAt(t){const T=3.7,n=Math.floor(t/T),o=t-n*T-(.9+1.7*Math.abs(Math.sin(n*12.9898+4)));return o<0||o>.24?0:o<.08?o/.08:o<.13?1:1-(o-.13)/.11}
+let VBUF=null,VREF=.08;
+function mouthLive(an,on,txt){if(an){VBUF=VBUF||new Float32Array(an.fftSize);an.getFloatTimeDomainData(VBUF);const n=Math.min(VBUF.length,1600),[a,b]=voiceFeat(VBUF,VBUF.length-n,n,an.context.sampleRate);VREF=Math.max(.02,a>VREF?VREF+(a-VREF)*.2:VREF*.9995);const m=on?mouthOf(a,b,VREF):[0,0];mouthTo(m[0],m[1],.55)}
+ else{const m=on&&txt?mouthText(txt,RS.P):[0,0];mouthTo(m[0],m[1],on?.4:.25)}}
+/* tota la pista de boca d'un vídeo, calculada abans de dibuixar-lo */
+function mouthTrack(vb,sr,fps){const spf=sr/fps,F=[];for(let f=0;f*spf<vb.length;f++)F.push(voiceFeat(vb,Math.round((f+.5)*spf-sr*.017),Math.round(sr*.034),sr));const s=F.map(x=>x[0]).filter(x=>x>.004).sort((a,b)=>a-b),ref=s.length?s[Math.floor(s.length*.88)]:.1;
+ /* pauses llargues: torna al somriure de repòs */
+ const quiet=F.map(x=>x[0]<ref*.1);let run=0;return F.map((x,i)=>{run=quiet[i]?run+1:0;let nx=0;while(quiet[i]&&nx<8&&quiet[i+nx+1])nx++;return run+nx>9||!F[i+1]?[0,0]:mouthOf(x[0],x[1],ref)})}
+function charImg(){const id=charObj().id;return faceImg(id,IMG[id])}
 const BLUR={};function blurred(){const id=charObj().id;if(BLUR[id])return BLUR[id];const im=IMG[id];if(!im)return null;const c=document.createElement('canvas');c.width=192;c.height=108;const x=c.getContext('2d');try{x.filter='blur(3px)'}catch(e){}const sc=Math.max(192/im.width,108/im.height)*1.1;x.drawImage(im,(192-im.width*sc)/2,(108-im.height*sc)/2,im.width*sc,im.height*sc);BLUR[id]=c;return c}
 /* character acting: idle breathing + speech bob + an action chosen from the text */
 function acting(act,t,time){const k=t-D0,amp=CUR_WHO==='narrator'?1.8:1;let fy=Math.sin(time*1.4)*7,rot=Math.sin(time*.7)*.006*amp,sc=1+Math.sin(time*1.6)*.006,dx=Math.sin(time*.9)*6*(amp-1);
@@ -825,6 +893,7 @@ let tlTimer=null,TL=null;
 function loop(){if(!EXPORTING){const now=performance.now(),t=(now-t0)/1000;
   if(TL){const d=TL.d[cur]||3;RS.P=clamp(t/d);RS.speaking=playing&&t<d}
   if(analyser){const a=new Uint8Array(256);analyser.getByteTimeDomainData(a);let m=0;for(const v of a)m=Math.max(m,Math.abs(v-128));RS.level=m/128}else RS.level=RS.speaking?.5+.5*Math.sin(now/90):0;
+  mouthLive(analyser,RS.speaking,TL?'':(S.slides[cur]||{}).say);M.blink=blinkAt(now/1000);
   frame(cur,t,now/1000,S.slides.length?(cur+RS.P)/S.slides.length:0,RS.P)}requestAnimationFrame(loop)}
 function bestVoices(){const vv=(window.speechSynthesis?.getVoices?.()||[]).filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(S.vlang.slice(0,2)));
  const sc=v=>(/natural|neural|online/i.test(v.name)?10:0)+(/premium|enhanced|siri/i.test(v.name)?8:0)+(/google/i.test(v.name)?5:0)+(v.lang.replace('_','-').toLowerCase()===S.vlang.toLowerCase()?2:0)+(v.localService?0:1);
@@ -970,8 +1039,8 @@ async function exportMP4(opts={}){if(!S.slides.length)$('bAuto').click();if(!S.s
  if(segs)segs.forEach((x,i)=>{const b=oac.createBufferSource();b.buffer=x.buf;b.playbackRate.value=x.rate;b.connect(voice);b.start(starts[i])});
  const mixed=await oac.startRendering();
  /* speech level per frame from the voice only */
- const lv=[];if(narr||segs){const v1=new OfflineAudioContext(1,N,SR);if(narr){const b=v1.createBufferSource();b.buffer=narr;b.connect(v1.destination);b.start(opts.timeline?0:.5)}if(segs)segs.forEach((x,i)=>{const b=v1.createBufferSource();b.buffer=x.buf;b.playbackRate.value=x.rate;b.connect(v1.destination);b.start(starts[i])});
-  const vb=(await v1.startRendering()).getChannelData(0),spf=SR/FPS;for(let f=0;f*spf<vb.length;f++){let m=0;for(let j=f*spf|0;j<Math.min(vb.length,(f+1)*spf);j+=8)m=Math.max(m,Math.abs(vb[j]));lv.push(Math.min(1,m*2.2))}}
+ const lv=[];let mt=null;M.q=M.r=0;if(narr||segs){const v1=new OfflineAudioContext(1,N,SR);if(narr){const b=v1.createBufferSource();b.buffer=narr;b.connect(v1.destination);b.start(opts.timeline?0:.5)}if(segs)segs.forEach((x,i)=>{const b=v1.createBufferSource();b.buffer=x.buf;b.playbackRate.value=x.rate;b.connect(v1.destination);b.start(starts[i])});
+  const vb=(await v1.startRendering()).getChannelData(0),spf=SR/FPS;for(let f=0;f*spf<vb.length;f++){let m=0;for(let j=f*spf|0;j<Math.min(vb.length,(f+1)*spf);j+=8)m=Math.max(m,Math.abs(vb[j]));lv.push(Math.min(1,m*2.2))}mt=mouthTrack(vb,SR,FPS)}
  /* video */
  const vchunks=[],vsizes=[],vkeys=[];let vdesc=null;
  const ve=new VideoEncoder({output:(ch,meta)=>{if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!vdesc)vdesc=new Uint8Array(meta.decoderConfig.description);const b=new Uint8Array(ch.byteLength);ch.copyTo(b);vchunks.push(b);vsizes.push(b.length);if(ch.type==='key')vkeys.push(vchunks.length)},error:e=>{throw e}});
@@ -981,6 +1050,7 @@ async function exportMP4(opts={}){if(!S.slides.length)$('bAuto').click();if(!S.s
  EXPORTING=true;const NF=Math.ceil(total*FPS);let lastI=-1;
  try{for(let f=0;f<NF;f++){const el=f/FPS,i=slideAt(el),t=Math.max(0,el-starts[i]);if(i!==lastI){lastI=i}
    RS.P=clamp(t/d[i]);RS.speaking=el>=starts[0]&&t<d[i];RS.level=lv.length?(lv[f]||0):(RS.speaking?.5+.5*Math.sin(el*11):0);
+   {const m=mt&&mt[f]||[0,0];mouthTo(m[0],m[1],.62);M.blink=blinkAt(el)}
    frame(i,t,el,Math.min(1,el/total),RS.P);if(ox)ox.drawImage(cv,0,0,OW,OH);const vf=new VideoFrame(oc||cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:f%60===0});vf.close();
    while(ve.encodeQueueSize>2)await new Promise(r=>setTimeout(r,4));if(f%15===0){msg('m4',tr('encoding',{p:Math.round(f/NF*100)}));await new Promise(r=>setTimeout(r,0))}}
   await ve.flush();ve.close()}finally{EXPORTING=false;RS.speaking=false;try{localStorage.removeItem('sttairs-exporting')}catch(e){}}
@@ -1016,6 +1086,7 @@ async function exportVideo(opts={}){if(!S.slides.length)$('bAuto').click();if(!S
  await new Promise(res=>{const tick=()=>{const el=(performance.now()-T0)/1000;let i=0;while(i<starts.length-1&&el>=starts[i+1])i++;
   const t=Math.max(0,el-starts[i]);if(i!==last){last=i;if(isSection(i))sfx('whoosh');musicAt(mus,i)}RS.P=clamp(t/d[i]);RS.speaking=el>=starts[0]&&t<d[i];
   if(an){const a=new Uint8Array(256);an.getByteTimeDomainData(a);let m=0;for(const v of a)m=Math.max(m,Math.abs(v-128));RS.level=m/128}else RS.level=.5+.5*Math.sin(el*11);
+  mouthLive(an,RS.speaking,'');M.blink=blinkAt(el);
   frame(i,t,el,Math.min(1,el/total),RS.P);msg('m4',tr('rec',{p:Math.round(el/total*100)}));if(el<total)requestAnimationFrame(tick);else res()};tick()});
  if(mus)mus.stop();await new Promise(r=>setTimeout(r,500));rec.stop();await new Promise(r=>rec.onstop=r);EXPORTING=false;RS.speaking=false;SFXOUT=[];
  finishVideo(chunks,mime,total,!!(narr||segs))}
