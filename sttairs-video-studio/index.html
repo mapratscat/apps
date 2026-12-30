@@ -47,6 +47,7 @@ textarea,input[type=text],input[type=number],select.f{width:100%;border:1px soli
 textarea{min-height:170px;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
 .row>label{flex:1 1 160px;font-size:14px;color:var(--mute);font-weight:700}
+[hidden]{display:none!important}
 .chk{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;margin-top:12px}
 .chk input{width:20px;height:20px}
 .btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:800}
@@ -267,7 +268,8 @@ const charObj=()=>spk(CUR_WHO);
 const spkName=(w=CUR_WHO)=>w==='teacher'?(S.cname||''):narrObj().name;
 /* El rètol del vídeo va en l'idioma del vídeo, no en el de la interfície */
 const ROLEL={es:['Presentadora','Presentador'],ca:['Presentadora','Presentador'],en:['Presenter','Presenter'],pt:['Apresentadora','Apresentador'],hr:['Voditeljica','Voditelj'],tr:['Sunucu','Sunucu'],it:['Presentatrice','Presentatore'],fr:['Présentatrice','Présentateur'],de:['Moderatorin','Moderator']};
-const spkLabel=(w=CUR_WHO)=>w==='teacher'?[S.cname,S.crole].filter(Boolean).join(' · '):narrObj().name+' · '+(ROLEL[S.vlang.slice(0,2)]||ROLEL.en)[narrObj().g==='f'?0:1];
+function roleVid(){return(ROLEL[S.vlang.slice(0,2)]||ROLEL.en)[narrObj().g==='f'?0:1]}
+const spkLabel=(w=CUR_WHO)=>w==='teacher'?[S.cname,S.crole].filter(Boolean).join(' · '):narrObj().name+' · '+roleVid();
 DATA.narrs.forEach(c=>load(c.img).then(i=>{IMG[c.id]=i}));const SCN={};Object.entries(DATA.scenes).forEach(([k,v])=>load(v).then(i=>{SCN[k]=i}));
 const roleLang=()=>{const l=S.vlang.slice(0,2);return l==='ca'||l==='es'?l:'en'};
 
@@ -332,13 +334,13 @@ function short(s,n=7){let w=s.replace(/[“”"«»¿¡]/g,'').replace(/[.!?…]
  let r=w.slice(0,n).join(' ').replace(/[,;:]$/,'');if(w.length>n)r+='…';return r.charAt(0).toUpperCase()+r.slice(1)}
 const KEYI=[[/agua|aigua|water|drop/i,'drop'],[/dato|dades|data|gr[aà]fic|graph|%|\d/i,'chart'],[/\b(ia|ai|intel·lig|intelig|artificial|algoritm)/i,'ai'],[/privac|personal|segur|safe/i,'lock'],[/tiempo|temps|time|minut/i,'clock'],[/alumn|student|estudiant|grup|group|people|persones|personas/i,'people'],[/objetivo|objectiu|objective|goal|meta/i,'target'],[/riesgo|risc|risk|barrer|barrier/i,'warning'],[/leer|llegir|read|libro|llibre|book|text/i,'book'],[/idea|aprender|aprendr|learn/i,'bulb'],[/criteri|criteria|revis|review|check/i,'check'],[/convers|di[aà]leg|dialog|discus/i,'chat']];
 const iconFor=s=>(KEYI.find(k=>k[0].test(s))||[0,''])[1];
-const autoWho=say=>'narrator'||/\b(soy|sóc|i'm|i am|mi clase|la meva classe|my class|mis alumnos|els meus alumnes|my students|mi aula|la meva aula|yo|jo|em pregunto|me pregunto|i wonder)\b/i.test(say)?'teacher':'narrator';
+const autoWho=()=>'narrator'; /* un sol presentador: sense docent del cas */
 function moodOf(say){if(/[?¿]/.test(say))return'curious';if(/!/.test(say))return'excited';if(/\b(no|not|nunca|mai|never|riesgo|risc|risk)\b/i.test(say))return'serious';return'neutral'}
 function actOf(say,layout,greet){if(greet)return'wave';if(/[?¿]/.test(say))return'think';if(/!/.test(say))return'celebrate';if(/\b(no|not|nunca|mai|never|riesgo|risc|risk|cuidado|compte|careful)\b/i.test(say))return'warn';if(['cards','list','steps','compare'].includes(layout))return'point';return['explain','nod'][say.length%2]}
 function keyw(say,n=2){const w=say.replace(/[“”"«»¿¡.!?…,;:()]/g,'').split(/\s+/).filter(x=>x.length>=4&&!STOP.has(x.toLowerCase()));const top=[...w].sort((a,b)=>b.length-a.length).slice(0,n);const r=w.filter(x=>top.includes(x)).slice(0,n).join(' ');return r?r.charAt(0).toUpperCase()+r.slice(1):short(say,3)}
 function autoDesign(list){const n=list.length;const cols=['amber','blue','green'];const DEF=['bulb','target','people','check'];
  const out=list.map((o,i)=>{const say=o.say,base={say,para:!!o.para,mood:moodOf(say),icon:iconFor(say),tagColor:cols[i%3]};
-  if(o.greet)return{...base,who:'narrator',layout:'presenter',mood:'warm',action:'wave',tag:narrObj().role[S.ui]||'',title:narrObj().name,icon:''};
+  if(o.greet)return{...base,who:'narrator',layout:'presenter',mood:'warm',action:'wave',tag:roleVid()+' STTAIRS',title:narrObj().name,icon:''};
   if(i===n-1&&n>1)return{...base,layout:'end',title:short(say,3),text:S.header||''};
   const who=o.who||autoWho(say),pw=i?(list[i-1].who||autoWho(list[i-1].say)):null;
   if(i===0)return{...base,who,layout:'presenter',tag:who==='teacher'?S.crole:(S.header||'STTAIRS'),title:keyw(say,3)};
@@ -659,7 +661,7 @@ function mouthTo(q,r,k){M.q+=(q-M.q)*(q<M.q?k*.8:k);M.r+=(r-M.r)*k*.6}
 function blinkAt(t){const T=3.7,n=Math.floor(t/T),o=t-n*T-(.9+1.7*Math.abs(Math.sin(n*12.9898+4)));return o<0||o>.24?0:o<.08?o/.08:o<.13?1:1-(o-.13)/.11}
 let VBUF=null,VREF=.08;
 function mouthLive(an,on,txt){if(an){VBUF=VBUF||new Float32Array(an.fftSize);an.getFloatTimeDomainData(VBUF);const n=Math.min(VBUF.length,1600),[a,b]=voiceFeat(VBUF,VBUF.length-n,n,an.context.sampleRate);VREF=Math.max(.02,a>VREF?VREF+(a-VREF)*.2:VREF*.9995);const m=on?mouthOf(a,b,VREF):[0,0];mouthTo(m[0],m[1],.55)}
- else{const m=on&&txt?mouthText(txt,RS.P):[0,0];mouthTo(m[0],m[1],on?.4:.25)}}
+ else{const m=on&&txt?mouthText(txt,RS.MP??RS.P):[0,0];mouthTo(m[0],m[1],on?.4:.25)}}
 /* tota la pista de boca d'un vídeo, calculada abans de dibuixar-lo */
 function mouthTrack(vb,sr,fps){const spf=sr/fps,F=[];for(let f=0;f*spf<vb.length;f++)F.push(voiceFeat(vb,Math.round((f+.5)*spf-sr*.017),Math.round(sr*.034),sr));const s=F.map(x=>x[0]).filter(x=>x>.004).sort((a,b)=>a-b),ref=s.length?s[Math.floor(s.length*.88)]:.1;
  /* pauses llargues: torna al somriure de repòs */
@@ -868,10 +870,20 @@ async function piperFor(who){const vs=await piperVoices();const l2=S.vlang.slice
  const o=spk(who);let k=pool[(o.vi||0)%pool.length].key;
  if(who==='narrator'){const t=await piperFor('teacher');if(t.key===k&&pool.length>1)k=pool[((o.vi||0)+1)%pool.length].key}
  const rate=(1+((o.vp||1)-1)*.5)*(who==='teacher'?(AGE[S.cage]||AGE.adult)[1]:1);return{key:k,rate:Math.min(1.15,Math.max(.88,rate))}}
+/* La llibreria (1.0.4) no espera que el fitxer de la veu quedi desat, desa també les respostes d'error i no canvia de model en canviar de veu: ho fem aquí */
+async function voiceFiles(P,k,onMsg,again){const dir=await(await navigator.storage.getDirectory()).getDirectoryHandle('piper',{create:true}),path=P.PATH_MAP[k];if(!path)throw{code:'no_voice_'+k};
+ for(const ext of['.json','']){const url=P.HF_BASE+'/'+path+ext,name=url.split('/').pop(),min=ext?100:1e6;
+  if(!again){try{if((await(await dir.getFileHandle(name)).getFile()).size>=min)continue}catch(e){}}
+  const res=await fetch(url);if(!res.ok)throw{code:'voice_http_'+res.status};const total=+(res.headers.get('Content-Length')||0),rd=res.body.getReader(),parts=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(!ext&&total)onMsg(tr('piperDl',{v:k,p:Math.min(100,Math.round(n*100/total))}))}
+  if(n<min)throw{code:'voice_incomplete'};const w=await(await dir.getFileHandle(name,{create:true})).createWritable();await w.write(new Blob(parts));await w.close()}}
+let PKEY='';
+async function pSay(P,k,text,onMsg){for(let t=0;;t++){if(PKEY!==k){P.TtsSession._instance=null;PKEY=k}
+  try{return await P.predict({text,voiceId:k})}catch(e){PKEY='';P.TtsSession._instance=null;if(t)throw e;await voiceFiles(P,k,onMsg,true)}}}
 async function piperSegs(onMsg){if(location.protocol!=='https:'&&location.hostname!=='localhost')throw{code:location.protocol.replace(':','')};try{await navigator.storage.getDirectory()}catch(e){throw{code:'storage'}}const P=await piperLib();ensureAC();const need={};for(const s of S.slides){const v=await piperFor(s.who||'narrator');need[v.key]=1}
- for(const k of Object.keys(need)){let stored=[];try{stored=await P.stored()}catch(e){}if(!stored.includes(k))await P.download(k,p=>{if(p&&p.total)onMsg(tr('piperDl',{v:k,p:Math.round(p.loaded*100/p.total)}))})}
+ for(const k of Object.keys(need))await voiceFiles(P,k,onMsg);
  const segs=[];for(let i=0;i<S.slides.length;i++){const s=S.slides[i],v=await piperFor(s.who||'narrator');const ck=v.key+'|'+s.say;onMsg(tr('piperGen',{i:i+1,n:S.slides.length}));
-  if(!PCACHE.has(ck)){const wav=await P.predict({text:s.say,voiceId:v.key});PCACHE.set(ck,await AC.decodeAudioData(await wav.arrayBuffer()))}
+  if(!PCACHE.has(ck)){const wav=await pSay(P,v.key,s.say,onMsg);PCACHE.set(ck,await AC.decodeAudioData(await wav.arrayBuffer()))}
   segs.push({buf:PCACHE.get(ck),rate:v.rate*(+$('rate').value||1)})}
  return segs}
 
@@ -923,9 +935,12 @@ const AGE={young:[1.03,1.02],adult:[1,1],old:[.92,.93]};const prosody=s=>{const 
 const sayClaude=(s,voice,lang,rate)=>{const pr=prosody(s);return tts.speak(s.say,{voice,language:lang,rate:Math.min(1.5,Math.max(.7,rate*pr[1]))})};
 const sayBrowser=(s,name,rate)=>new Promise((res,rej)=>{const ss=window.speechSynthesis;if(!ss)return rej({code:'no_speech'});const pr=prosody(s);
  const u=new SpeechSynthesisUtterance(s.say);u.lang=S.vlang;const best=bestVoices();const v=(best.find(x=>x.v.name===name)||best[0]||{}).v;if(v)u.voice=v;u.rate=rate*pr[1];u.pitch=pr[0];
- let ok=false;const guard=setTimeout(()=>{if(!ok)rej({code:'browser_voice_timeout'})},Math.max(6000,s.say.length*180));
- u.onstart=()=>{ok=true;RS.speaking=true};u.onboundary=e=>{RS.P=clamp((e.charIndex+(e.charLength||4))/s.say.length);RS.level=.9};
- u.onend=()=>{clearTimeout(guard);RS.speaking=false;RS.P=1;res()};u.onerror=e=>{clearTimeout(guard);RS.speaking=false;e.error==='interrupted'||e.error==='canceled'?res():rej({code:e.error})};ss.resume();ss.speak(u)});
+ let ok=false;const guard=setTimeout(()=>{if(!ok){end();rej({code:'browser_voice_timeout'})}},Math.max(6000,s.say.length*180));
+ const L=s.say.length||1,cps=14.5*u.rate;let bT=0,bC=0,bE=0;
+ /* moltes veus (Google, «Natural») no avisen de cada paraula: llavors la boca i els subtítols avancen pel temps */
+ const tick=setInterval(()=>{if(!bT||!RS.speaking)return;const c=bC+(performance.now()-bT)/1000*cps;RS.MP=Math.min(.98,(bE?Math.min(bE,c):c)/L);if(!bE)RS.P=clamp(RS.MP)},33);const end=()=>{clearInterval(tick);clearTimeout(guard);RS.speaking=false;RS.MP=null};
+ u.onstart=()=>{ok=true;RS.speaking=true;bT=performance.now()};u.onboundary=e=>{if(e.name==='sentence')return;bT=performance.now();bC=e.charIndex;bE=e.charIndex+(e.charLength||4);RS.P=clamp(bE/L);RS.level=.9};
+ u.onend=()=>{end();RS.P=1;res()};u.onerror=e=>{end();e.error==='interrupted'||e.error==='canceled'?res():rej({code:e.error})};ss.resume();ss.speak(u)});
 /* A la web, «Automàtica» fa sentir la mateixa veu integrada que portarà el vídeo descarregat */
 const sameVoice=()=>!tts&&!window.claude&&(location.protocol==='https:'||location.hostname==='localhost');
 async function play(){if(playing){stop();return}if(!S.slides.length)$('bAuto').click();if(!S.slides.length)return;
