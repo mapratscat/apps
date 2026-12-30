@@ -1037,7 +1037,7 @@ let SAFE=false,LEGACY=false;try{const crashed=localStorage.getItem('sttairs-expo
  SAFE=localStorage.getItem('sttairs-safe2')==='1';LEGACY=localStorage.getItem('sttairs-legacy2')==='1'}catch(e){}
 async function exportMP4(opts={}){if(!S.slides.length)$('bAuto').click();if(!S.slides.length)return false;
  if(!window.VideoEncoder||!window.AudioEncoder||!window.OfflineAudioContext)return false;
- const FPS=30,SR=48000,OW=SAFE?1280:1920,OH=SAFE?720:1080,BR=SAFE?2.5e6:4e6;let vcodec=null,hw='prefer-software';
+ const FPS=30,SR=48000,OW=SAFE?1280:1920,OH=SAFE?720:1080,BR=SAFE?1.2e6:2e6;let vcodec=null,hw='prefer-software';
  for(const h of['prefer-software','no-preference']){for(const c of['avc1.4d0028','avc1.42E028','avc1.640028']){try{if((await VideoEncoder.isConfigSupported({codec:c,width:OW,height:OH,bitrate:BR,framerate:FPS,hardwareAcceleration:h,avc:{format:'avc'}})).supported){vcodec=c;hw=h;break}}catch(e){}}if(vcodec)break}
  if(!vcodec)return false;let acodec=null;try{if((await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:SR,numberOfChannels:2,bitrate:128000,aac:{format:'aac'}})).supported)acodec='mp4a.40.2'}catch(e){}
  if(!acodec&&await loadLame())acodec='mp3';if(!acodec){try{if((await AudioEncoder.isConfigSupported({codec:'opus',sampleRate:SR,numberOfChannels:2,bitrate:160000})).supported)acodec='opus'}catch(e){}}
@@ -1062,14 +1062,14 @@ async function exportMP4(opts={}){if(!S.slides.length)$('bAuto').click();if(!S.s
  /* video */
  const vchunks=[],vsizes=[],vkeys=[];let vdesc=null;
  const ve=new VideoEncoder({output:(ch,meta)=>{if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!vdesc)vdesc=new Uint8Array(meta.decoderConfig.description);const b=new Uint8Array(ch.byteLength);ch.copyTo(b);vchunks.push(b);vsizes.push(b.length);if(ch.type==='key')vkeys.push(vchunks.length)},error:e=>{throw e}});
- ve.configure({codec:vcodec,width:OW,height:OH,bitrate:BR,framerate:FPS,hardwareAcceleration:hw,latencyMode:'realtime',avc:{format:'avc'}});
+ ve.configure({codec:vcodec,width:OW,height:OH,bitrate:BR,framerate:FPS,hardwareAcceleration:hw,latencyMode:hw==='prefer-software'?'quality':'realtime',bitrateMode:'variable',avc:{format:'avc'}});
  const oc=OW===W?null:Object.assign(document.createElement('canvas'),{width:OW,height:OH}),ox=oc&&oc.getContext('2d');
  try{localStorage.setItem('sttairs-exporting','1')}catch(e){}
  EXPORTING=true;const NF=Math.ceil(total*FPS);let lastI=-1;
  try{for(let f=0;f<NF;f++){const el=f/FPS,i=slideAt(el),t=Math.max(0,el-starts[i]);if(i!==lastI){lastI=i}
    RS.P=clamp(t/d[i]);RS.speaking=el>=starts[0]&&t<d[i];RS.level=lv.length?(lv[f]||0):(RS.speaking?.5+.5*Math.sin(el*11):0);
    {const m=mt&&mt[f]||[0,0];mouthTo(m[0],m[1],.62);M.blink=blinkAt(el)}
-   frame(i,t,el,Math.min(1,el/total),RS.P);if(ox)ox.drawImage(cv,0,0,OW,OH);const vf=new VideoFrame(oc||cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:f%60===0});vf.close();
+   frame(i,t,el,Math.min(1,el/total),RS.P);if(ox)ox.drawImage(cv,0,0,OW,OH);const vf=new VideoFrame(oc||cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:f%150===0});vf.close();
    while(ve.encodeQueueSize>2)await new Promise(r=>setTimeout(r,4));if(f%15===0){msg('m4',tr('encoding',{p:Math.round(f/NF*100)}));await new Promise(r=>setTimeout(r,0))}}
   await ve.flush();ve.close()}finally{EXPORTING=false;RS.speaking=false;try{localStorage.removeItem('sttairs-exporting')}catch(e){}}
  /* audio encode */
